@@ -1,0 +1,13 @@
+﻿[
+    {
+        "id":  "1-3",
+        "domain":  "X12 and EDIFACT",
+        "category":  "Contradictory answer",
+        "question":  "Compare X12 and EDIFACT envelope boundaries and identify one operational use of their control references.",
+        "maximum_marks":  "4.00",
+        "expected_answer":  "X12 uses ISA/IEA and ST/SE. EDIFACT uses UNB/UNZ and UNH/UNT. Matching control references supports reconciliation.",
+        "evaluation_guidelines":  "Award 1 mark for each correct envelope pair set and 2 for linking control references to reconciliation. Give 1 of those 2 for identifying matching without its purpose.",
+        "candidate_answer":  "EDIFACT uses UNB/UNZ and UNH/UNT. X12 uses ISA/IEA and ST/SE, except ISA always closes the interchange. Control numbers need not match.",
+        "reference_marks":  "1.00"
+    }
+]

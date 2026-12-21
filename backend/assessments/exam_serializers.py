@@ -39,17 +39,21 @@ class ExamListSerializer(serializers.ModelSerializer):
 
     def get_question_count(self, exam):
         if hasattr(exam, "draft_count"):
-            return exam.draft_count if exam.state == Exam.State.DRAFT else exam.version_count
+            return exam.draft_count if exam.state == Exam.State.DRAFT or exam.version_count is None else exam.version_count
         if exam.state != Exam.State.DRAFT:
-            return exam.versions.values_list("question_count", flat=True).first()
+            count = exam.versions.values_list("question_count", flat=True).first()
+            if count is not None:
+                return count
         return exam.selections.count()
 
     def get_total_marks(self, exam):
         if hasattr(exam, "draft_marks"):
-            marks = exam.draft_marks if exam.state == Exam.State.DRAFT else exam.version_marks
+            marks = exam.draft_marks if exam.state == Exam.State.DRAFT or exam.version_count is None else exam.version_marks
         elif exam.state != Exam.State.DRAFT:
             marks = exam.versions.values_list("total_marks", flat=True).first()
         else:
+            marks = None
+        if marks is None:
             marks = exam.selections.aggregate(marks=Sum("question__marks"))["marks"]
         return format(marks or Decimal(0), ".2f")
 
@@ -90,8 +94,9 @@ class ExamSerializer(ExamListSerializer):
     def get_selected_questions(self, exam):
         if exam.state != Exam.State.DRAFT:
             questions = exam.versions.values_list("questions", flat=True).first()
-            keys = ("id", "text", "question_type", "difficulty", "marks", "category")
-            return [{key: question[key] for key in keys} for question in questions]
+            if questions is not None:
+                keys = ("id", "text", "question_type", "difficulty", "marks", "category")
+                return [{key: question[key] for key in keys} for question in questions]
         return [
             {
                 "id": question.pk, "text": question.text, "question_type": question.question_type,

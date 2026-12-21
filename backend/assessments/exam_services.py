@@ -39,8 +39,16 @@ def select_questions(ids, category, *, lock=False):
 
 
 def validate_distribution(questions, distribution):
-    if distribution != distribution_for(questions):
-        raise ValidationError({"distribution": "The configured counts must match the selected questions by type."})
+    available = distribution_for(questions)
+    if any(count < 0 or count > available[kind] for kind, count in distribution.items()):
+        raise ValidationError({"distribution": "The requested count cannot exceed the pool for any question type."})
+    if questions and not sum(distribution.values()):
+        raise ValidationError({"distribution": "Assign at least one question per candidate."})
+
+
+def assigned_questions(attempt):
+    snapshots = {question["id"]: question for question in attempt.version.questions}
+    return [snapshots[item["id"]] for item in attempt.order]
 
 
 def replace_questions(exam, ids):

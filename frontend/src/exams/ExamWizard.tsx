@@ -2,7 +2,7 @@ import { useState } from "react";
 import { QUESTION_TYPES, message, request, type Category, type QuestionType } from "../questions/questionApi";
 import ExamQuestionPicker, { SelectedQuestions } from "./ExamQuestionPicker";
 import {
-  dateLabel, distributionFor, EMPTY_DISTRIBUTION, examUrl, localDateInput, matchesDistribution,
+  dateLabel, distributionFor, EMPTY_DISTRIBUTION, examUrl, localDateInput,
   type Exam, type ExamConfiguration, type SelectedQuestion,
 } from "./examApi";
 
@@ -34,6 +34,8 @@ export default function ExamWizard({ exam, categories, csrfToken, canPublish, on
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const actual = distributionFor(questions);
+  const perCandidate = Object.values(fields.distribution).reduce((sum, count) => sum + count, 0);
+  const [copyStatus, setCopyStatus] = useState("");
 
   function update<K extends keyof ExamConfiguration>(name: K, value: ExamConfiguration[K]) {
     setFields(previous => ({ ...previous, [name]: value }));
@@ -44,8 +46,11 @@ export default function ExamWizard({ exam, categories, csrfToken, canPublish, on
     if (index === 1 && questions.some(question => question.is_active === false || question.category !== fields.category)) {
       return "Remove questions that are inactive or outside the selected category.";
     }
-    if (index === 2 && !matchesDistribution(fields.distribution, actual)) {
-      return "Set each question count to match the selected questions.";
+    if (index === 2 && (types.some(([kind]) => {
+      const count = fields.distribution[kind];
+      return !Number.isInteger(count) || count < 0 || count > actual[kind];
+    }) || (questions.length > 0 && !Object.values(fields.distribution).some(Boolean)))) {
+      return "Assign at least one question per candidate and stay within the pool for each type.";
     }
     if (index === 3) {
       if (!Number.isInteger(fields.duration_minutes) || fields.duration_minutes < 1 || fields.duration_minutes > 2147483647) {
@@ -120,6 +125,10 @@ export default function ExamWizard({ exam, categories, csrfToken, canPublish, on
 
   return <section className="staff-card question-panel exam-wizard" aria-labelledby="wizard-title">
     <h2 id="wizard-title">{savedId ? "Edit exam draft" : "Create exam"}</h2>
+    {savedId && <p>Exam ID {savedId} <button type="button" className="secondary-button"
+      onClick={() => void navigator.clipboard.writeText(String(savedId)).then(
+        () => setCopyStatus("Exam ID copied."), () => setCopyStatus("Could not copy the exam ID."),
+      )}>Copy ID</button> {copyStatus && <span role="status">{copyStatus}</span>}</p>}
     <nav aria-label="Exam setup steps">
       <ol className="exam-steps">
         {steps.map((label, index) => <li key={label}>
@@ -159,9 +168,9 @@ export default function ExamWizard({ exam, categories, csrfToken, canPublish, on
         ? <ExamQuestionPicker category={fields.category} selected={questions} onChange={setQuestions} />
         : <p>Choose a category in Basic information to see its questions.</p>)}
       {step === 2 && <div className="exam-distribution">
-        <p>Set the number of questions of each type. The counts must match the selection.</p>
+        <p>Question pool: {questions.length}. Each candidate receives {perCandidate} questions.</p>
         <div className="question-grid">{types.map(([type, label]) => <label key={type}>{label}
-          <input type="number" min={0} max={250} step={1} value={fields.distribution[type]}
+          <input type="number" min={0} max={actual[type]} step={1} value={fields.distribution[type]}
             onChange={event => update("distribution", { ...fields.distribution, [type]: Number(event.target.value) })} />
           <small>Selected: {actual[type]}</small>
         </label>)}</div>
@@ -251,6 +260,7 @@ export default function ExamWizard({ exam, categories, csrfToken, canPublish, on
         <div className="exam-review"><h4>{fields.title}</h4>
           <p>{fields.category} · {fields.duration_minutes} minutes · {fields.passing_percentage}% passing · {fields.max_attempts} attempts</p>
           <p>{dateLabel(fields.starts_at)} to {dateLabel(fields.ends_at)}</p>
+          <p>{perCandidate} questions per candidate from a pool of {questions.length}.</p>
           {fields.description && <p className="question-text">{fields.description}</p>}
           {fields.instructions && <p className="question-text">{fields.instructions}</p>}
         </div>

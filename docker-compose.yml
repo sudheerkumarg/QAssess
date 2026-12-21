@@ -38,8 +38,13 @@ services:
       EMAIL_USE_TLS: ${EMAIL_USE_TLS:-1}
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-qassess@localhost}
       DESCRIPTIVE_GRADING_PROVIDER: ${DESCRIPTIVE_GRADING_PROVIDER:-}
+      DESCRIPTIVE_GRADING_VERSION: ${DESCRIPTIVE_GRADING_VERSION:-v1}
       DESCRIPTIVE_GRADING_MODEL: ${DESCRIPTIVE_GRADING_MODEL:-}
-      DESCRIPTIVE_GRADING_TIMEOUT: ${DESCRIPTIVE_GRADING_TIMEOUT:-20}
+      DESCRIPTIVE_GRADING_TIMEOUT: ${DESCRIPTIVE_GRADING_TIMEOUT:-90}
+      DESCRIPTIVE_GRADING_KEEP_ALIVE: ${DESCRIPTIVE_GRADING_KEEP_ALIVE:-10m}
+      DESCRIPTIVE_GRADING_ENDPOINT: ${DESCRIPTIVE_GRADING_ENDPOINT:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -66,10 +71,10 @@ services:
   descriptive-grading:
     profiles: ["descriptive-grading"]
     image: qassess-backend
-    environment:
-      <<: *backend_environment
-      DESCRIPTIVE_GRADING_API_KEY: ${DESCRIPTIVE_GRADING_API_KEY:-}
+    environment: *backend_environment
     command: ["python", "manage.py", "grade_descriptive_answers", "--watch"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - backend
 
@@ -82,4 +87,4 @@ services:
       - backend
 
 volumes:
-  qassess_pgdata:
+  qassess_pgdata : {}

@@ -1,7 +1,7 @@
 import { QUESTION_TYPES, type QuestionSummary, type QuestionType } from "../questions/questionApi";
 
 export const examUrl = "/api/staff/exams/";
-export const EXAM_STATUSES = { draft: "Draft", published: "Published", unpublished: "Unpublished", expired: "Expired" };
+export const EXAM_STATUSES = { draft: "Draft", published: "Published", unpublished: "Unpublished", archived: "Archived", expired: "Expired" };
 export type ExamStatus = keyof typeof EXAM_STATUSES;
 export type ExamPermissions = Record<"view" | "add" | "change" | "delete", boolean>;
 export type Distribution = Record<QuestionType, number>;
@@ -71,9 +71,6 @@ export function distributionFor(questions: SelectedQuestion[]): Distribution {
   return counts;
 }
 
-export function matchesDistribution(expected: Distribution, actual: Distribution) {
-  return (Object.keys(QUESTION_TYPES) as QuestionType[]).every(type => expected[type] === actual[type]);
-}
 
 export function totalMarks(questions: SelectedQuestion[]) {
   return (questions.reduce((cents, question) => cents + Math.round(Number(question.marks) * 100), 0) / 100).toFixed(2);

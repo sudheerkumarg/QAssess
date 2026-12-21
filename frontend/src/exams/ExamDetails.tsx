@@ -3,7 +3,7 @@ import { LANGUAGES, QUESTION_TYPES, message, request } from "../questions/questi
 import { SelectedQuestions } from "./ExamQuestionPicker";
 import { dateLabel, EXAM_STATUSES, examUrl, type Exam, type ExamPermissions, type ExamPreview, type ExamVersion, type Page } from "./examApi";
 
-export type ExamAction = "publish" | "unpublish" | "reopen" | "duplicate" | "delete";
+export type ExamAction = "publish" | "unpublish" | "reopen" | "duplicate" | "delete" | "archive";
 
 export default function ExamDetails({ exam, permissions, busy, onAction, onEdit, onBack }: {
   exam: Exam;
@@ -19,6 +19,7 @@ export default function ExamDetails({ exam, permissions, busy, onAction, onEdit,
   const [preview, setPreview] = useState<ExamPreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
 
   useEffect(() => {
     if (!exam.latest_version || !permissions.view) return;
@@ -49,6 +50,10 @@ export default function ExamDetails({ exam, permissions, busy, onAction, onEdit,
         <span className="exam-status" data-status={exam.status}>{EXAM_STATUSES[exam.status]}</span>
       </div>
       <dl className="exam-metadata">
+        <div><dt>Exam ID</dt><dd>{exam.id} <button type="button" className="secondary-button"
+          onClick={() => void navigator.clipboard.writeText(String(exam.id))
+            .then(() => setCopyStatus("Exam ID copied."), () => setCopyStatus("Could not copy the exam ID."))}>Copy ID</button>
+          {copyStatus && <span role="status">{copyStatus}</span>}</dd></div>
         <div><dt>Category</dt><dd>{exam.category}</dd></div>
         <div><dt>Access mode</dt><dd>{exam.access_mode === "invitation_only" ? "Invitation Only" : "Open Portal"}</dd></div>
         <div><dt>Duration</dt><dd>{exam.duration_minutes} minutes</dd></div>
@@ -79,6 +84,8 @@ export default function ExamDetails({ exam, permissions, busy, onAction, onEdit,
           {previewLoading ? "Loading preview…" : "Preview exam"}
         </button>}
         {permissions.add && permissions.view && <button className="secondary-button" disabled={busy} onClick={() => onAction("duplicate")}>Duplicate</button>}
+        {permissions.change && exam.state !== "archived" && <button className="secondary-button"
+          disabled={busy} onClick={() => onAction("archive")}>Archive</button>}
         {permissions.change && exam.state === "draft" && <>
           <button className="secondary-button" disabled={busy} onClick={onEdit}>Edit draft</button>
           <button className="staff-primary" disabled={busy || !exam.question_count} onClick={() => onAction("publish")}>Publish exam</button>
@@ -98,7 +105,7 @@ export default function ExamDetails({ exam, permissions, busy, onAction, onEdit,
       {history && <>
         <ul className="exam-question-list">{history.results.map(version => <li key={version.number}>
           <div><strong>Version {version.number}</strong>
-            <span>{dateLabel(version.published_at)} · {version.question_count} questions · {version.total_marks} marks</span>
+            <span>{dateLabel(version.published_at)} · {version.question_count} pool questions · {version.total_marks} pool marks</span>
           </div>
           <button className="secondary-button" disabled={previewLoading} onClick={() => void openPreview(version.number)}>Preview version {version.number}</button>
         </li>)}</ul>
@@ -113,7 +120,7 @@ export default function ExamDetails({ exam, permissions, busy, onAction, onEdit,
     {preview && <section className="staff-card question-panel" aria-labelledby="exam-preview-heading">
       <h2 id="exam-preview-heading">Exam preview {preview.version ? `— version ${preview.version}` : "— draft"}</h2>
       <h3>{preview.configuration.title}</h3>
-      <p>{preview.configuration.category} · {preview.configuration.duration_minutes} minutes · {preview.total_marks} marks</p>
+      <p>{preview.configuration.category} · {preview.configuration.duration_minutes} minutes · {preview.total_marks} pool marks</p>
       <p className="question-text">{preview.configuration.instructions}</p>
       <ol className="exam-preview-questions">{preview.questions.map(question => <li key={question.id}>
         <strong className="question-text">{question.text}</strong>

@@ -52,7 +52,7 @@ def record_outcome(task_id, row_id, token, *, proposal=None, failure=None):
     row = task.questions.get(pk=row_id)
     previous = row.automatic_details
     if row.status != EvaluationTask.Status.AWAITING or previous.get("token") != token:
-        return
+        return "result discarded (claim superseded)"
     if failure and failure.transient and previous["attempts"] < MAX_ATTEMPTS:
         attempt = previous["attempts"]
         row.automatic_details = {
@@ -67,16 +67,32 @@ def record_outcome(task_id, row_id, token, *, proposal=None, failure=None):
             revision=task.revision, after=row.automatic_details,
         )
     row.save(update_fields=["automatic_details"])
+    if proposal:
+        return "proposal saved for staff review"
+    if row.automatic_details.get("job") == "queued":
+        return f"retry scheduled ({failure})"
+    return f"staff review required ({failure})"
 
 
-def process_one(provider):
+def process_one(provider, *, report=None):
     job = claim()
     if job is None:
+        if report:
+            report("idle", "No eligible descriptive grading job.")
         return
     task_id, row_id, token, rubric, answer, maximum = job
+    label = f"task={task_id} evaluation={row_id}"
+    if report:
+        report("claim", f"{label} claimed. Starting local inference.")
     try:
         proposal = provider.propose(rubric, answer, maximum)
     except ProviderFailure as failure:
-        record_outcome(task_id, row_id, token, failure=failure)
+        outcome = record_outcome(task_id, row_id, token, failure=failure)
+        if report:
+            diagnostic = f" Diagnostic={failure.reason}." if failure.reason else ""
+            report("outcome", f"{label} {outcome}.{diagnostic}")
+        return failure
     else:
-        record_outcome(task_id, row_id, token, proposal=proposal)
+        outcome = record_outcome(task_id, row_id, token, proposal=proposal)
+        if report:
+            report("outcome", f"{label} {outcome}.")

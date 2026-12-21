@@ -1,0 +1,98 @@
+{
+  "dataset_sha256": "f97310acde1926da9838928972d64b9cc39f0161ded2c961aac769ee253bfd8c",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_version": "descriptive-local-v2",
+  "results": [
+    {
+      "id": "1-1",
+      "domain": "X12 and EDIFACT",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 90.192,
+      "status": "provider_unreachable"
+    },
+    {
+      "id": "1-2",
+      "domain": "X12 and EDIFACT",
+      "category": "Correct but incomplete",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 90.412,
+      "status": "provider_unreachable"
+    }
+  ],
+  "target_cases": 27,
+  "metrics": {
+    "cases": 2,
+    "scored": 0,
+    "inferred": 2,
+    "empty_skipped": 0,
+    "exact_pct": null,
+    "within_half_pct": null,
+    "mae": null,
+    "mean_difference": null,
+    "false_full_credit": 0,
+    "zero_mark_accuracy_pct": null,
+    "invalid_responses": 0,
+    "provider_failures": 2,
+    "latency_median_s": 90.30199999999999,
+    "latency_p95_s": 90.412
+  },
+  "by_domain": {
+    "X12 and EDIFACT": {
+      "cases": 2,
+      "scored": 0,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": null,
+      "within_half_pct": null,
+      "mae": null,
+      "mean_difference": null,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 2,
+      "latency_median_s": 90.30199999999999,
+      "latency_p95_s": 90.412
+    }
+  },
+  "by_category": {
+    "Correct but incomplete": {
+      "cases": 1,
+      "scored": 0,
+      "inferred": 1,
+      "empty_skipped": 0,
+      "exact_pct": null,
+      "within_half_pct": null,
+      "mae": null,
+      "mean_difference": null,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 1,
+      "latency_median_s": 90.412,
+      "latency_p95_s": 90.412
+    },
+    "Fully correct": {
+      "cases": 1,
+      "scored": 0,
+      "inferred": 1,
+      "empty_skipped": 0,
+      "exact_pct": null,
+      "within_half_pct": null,
+      "mae": null,
+      "mean_difference": null,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 1,
+      "latency_median_s": 90.192,
+      "latency_p95_s": 90.192
+    }
+  }
+}

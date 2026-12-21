@@ -148,6 +148,7 @@ class Exam(models.Model):
         DRAFT = "draft", "Draft"
         PUBLISHED = "published", "Published"
         UNPUBLISHED = "unpublished", "Unpublished"
+        ARCHIVED = "archived", "Archived"
 
     title = models.CharField(max_length=200)
     description = models.TextField(max_length=8000, blank=True)

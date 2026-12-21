@@ -1,5 +1,8 @@
 from datetime import timedelta
+from decimal import Decimal
+from random import Random
 from unittest.mock import patch
+from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
@@ -7,8 +10,10 @@ from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
+from rest_framework.exceptions import ValidationError
 
-from .models import Category, Exam, ExamVersion, Question, QuestionOption, QuestionTestCase
+from .delivery_attempts import finish_attempt, public_questions, save_answers, start_attempt
+from .models import Candidate, Category, Exam, ExamVersion, Question, QuestionOption, QuestionTestCase
 
 
 @override_settings(SECURE_SSL_REDIRECT=False, CSRF_COOKIE_SECURE=False, SESSION_COOKIE_SECURE=False)
@@ -97,6 +102,7 @@ class ExamManagementTests(APITestCase):
             ({"question_ids": [self.programming.pk]}, "question_ids"),
             ({"question_ids": [2**62]}, "question_ids"),
             ({"distribution": {"single_choice": 2}}, "distribution"),
+            ({"distribution": {}}, "distribution"),
             ({"distribution": {"unsupported": 1}}, "distribution"),
             ({"duration_minutes": 0}, "duration_minutes"),
             ({"passing_percentage": "100.01"}, "passing_percentage"),
@@ -111,6 +117,59 @@ class ExamManagementTests(APITestCase):
                 self.assertIn(field, result.data)
         self.assertFalse(Exam.objects.exists())
         self.assertEqual(self.create_exam(**valid, passing_percentage="0.00")["passing_percentage"], "0.00")
+
+    def test_randomized_pool_preserves_assignment_and_grade_denominator(self):
+        pool = Question.objects.bulk_create([
+            Question(category=self.choice.category, text=f"Pool question {number}", question_type=Question.Type.BOOLEAN,
+                     correct_boolean=True, difficulty="easy", marks=number + 1)
+            for number in range(100)
+        ])
+        for size, assigned in ((10, 3), (100, 25)):
+            with self.subTest(size=size):
+                Question.objects.filter(pk__in=[item.pk for item in pool[:size]]).update(correct_boolean=True)
+                exam_data = self.create_exam(question_ids=[item.pk for item in pool[:size]],
+                                             distribution={"true_false": assigned}, randomize_questions=False)
+                self.assertEqual(self.client.post(self.action("publish", exam_data["id"])).status_code, 200)
+                exam = Exam.objects.get(pk=exam_data["id"])
+                version = exam.versions.first()
+                self.assertEqual(len(version.questions), size)
+                self.assertEqual(version.configuration["distribution"]["true_false"], assigned)
+                assignments = []
+                with patch("assessments.delivery_attempts.SystemRandom", return_value=Random(132)):
+                    for index in range(2):
+                        employee_id = f"POOL-{size}-{index}"
+                        candidate = Candidate.objects.create(category=self.choice.category, name=employee_id,
+                            employee_id=employee_id, email=f"{employee_id.lower()}@example.test")
+                        identity = {"candidate": candidate.pk, "category": "EDI", "invitation": None}
+                        key = uuid4()
+                        attempt = start_attempt(identity, exam.pk, key, version.pk)
+                        self.assertEqual(start_attempt(identity, exam.pk, key, version.pk).order, attempt.order)
+                        ids = {item["id"] for item in attempt.order}
+                        self.assertEqual(len(ids), assigned)
+                        public = list(public_questions(attempt))
+                        self.assertEqual({item["id"] for item in public}, ids)
+                        self.assertTrue(all("correct_boolean" not in item for item in public))
+                        unassigned = next(item.pk for item in pool[:size] if item.pk not in ids)
+                        with self.assertRaises(ValidationError):
+                            save_answers(attempt, {str(unassigned): {"value": True, "review": False, "revision": 1}})
+                        assignments.append(ids)
+                        maximum = sum(Decimal(item["marks"]) for item in version.questions if item["id"] in ids)
+                        Question.objects.filter(pk__in=ids).update(correct_boolean=False)
+                        save_answers(attempt, {str(pk): {"value": True, "review": False, "revision": 1} for pk in ids})
+                        finish_attempt(attempt, timezone.now(), "manual")
+                        result = attempt.evaluation.results.get()
+                        self.assertEqual(result.maximum_marks, maximum)
+                        self.assertEqual(result.obtained_marks, maximum)
+                        self.assertEqual(set(attempt.evaluation.questions.values_list("question_id", flat=True)), ids)
+                self.assertNotEqual(*assignments)
+
+    def test_archive_keeps_snapshot_and_prevents_permanent_deletion(self):
+        exam_id = self.create_exam()["id"]
+        self.assertEqual(self.client.post(self.action("publish", exam_id)).status_code, 200)
+        version = ExamVersion.objects.get(exam_id=exam_id)
+        self.assertEqual(self.client.post(self.action("archive", exam_id)).data["state"], Exam.State.ARCHIVED)
+        self.assertEqual(self.client.delete(self.detail(exam_id)).status_code, 409)
+        self.assertEqual(ExamVersion.objects.get(pk=version.pk).questions, version.questions)
 
     def test_empty_expired_and_inactive_drafts_cannot_publish(self):
         empty = self.create_exam(question_ids=[], distribution={})

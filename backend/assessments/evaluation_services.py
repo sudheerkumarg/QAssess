@@ -5,7 +5,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from .delivery_security import DeliveryConflict
-from .descriptive_grading import configured_provider
+from .exam_services import assigned_questions
 from .models import EvaluationAuditLog, EvaluationTask, ExamAttempt, ExamResult, ProgrammingExecution, Question, QuestionEvaluation
 from .question_scoring import score_multiple_select
 
@@ -17,6 +17,10 @@ Method = QuestionEvaluation.Method
 
 def round_marks(value):
     return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def queued_descriptive_details(now):
+    return {"job": "queued", "attempts": 0, "available_at": int(now.timestamp())}
 
 
 def objective_marks(question, value, maximum):
@@ -72,8 +76,7 @@ def grade_attempt(attempt_id):
         return task
     now = timezone.now()
     rows = []
-    descriptive_provider = configured_provider(require_key=False)
-    for question in attempt.version.questions:
+    for question in assigned_questions(attempt):
         kind = question["question_type"]
         maximum = Decimal(question["marks"])
         value = attempt.answers.get(str(question["id"]), {}).get("value")
@@ -90,9 +93,11 @@ def grade_attempt(attempt_id):
                 row.method = Method.MANUAL
             if (
                 kind == Question.Type.DESCRIPTIVE and mode == Question.EvaluationMode.AUTO
-                and descriptive_provider and isinstance(value, str) and value.strip()
+                and isinstance(value, str) and value.strip()
             ):
-                row.automatic_details = {"job": "queued", "attempts": 0, "available_at": int(now.timestamp())}
+                row.automatic_details = queued_descriptive_details(now)
+            elif kind == Question.Type.DESCRIPTIVE and mode == Question.EvaluationMode.AUTO:
+                row.automatic_details = {"fallback_reason": "unanswered"}
             elif mode == Question.EvaluationMode.AUTO:
                 row.automatic_details = {"fallback_reason": "automatic_grading_unavailable"}
             row.status = Status.AWAITING

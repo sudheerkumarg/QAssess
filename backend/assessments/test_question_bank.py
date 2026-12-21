@@ -91,6 +91,20 @@ class QuestionBankTests(APITestCase):
             response = self.client.post(url, {"action": action, "ids": [question_id]}, format="json")
             self.assertEqual(response.status_code, 403)
 
+    def test_filtered_bulk_category_change_includes_questions_on_other_pages(self):
+        for index in range(12):
+            self.assertEqual(self.create_question(text=f"Bulk match {index}").status_code, 201)
+        other = self.create_question(text="Unrelated item").data["id"]
+        default = self.client.get(self.list_url, {"search": "Bulk match"}).data
+        expanded = self.client.get(self.list_url, {"search": "Bulk match", "page_size": 25}).data
+        self.assertEqual((default["count"], len(default["results"]), len(expanded["results"])), (12, 10, 12))
+        response = self.client.post(reverse("staff-question-bulk-action"), {
+            "action": "change_category", "category": "API", "filters": {"search": "Bulk match", "category": "EDI"},
+        }, format="json")
+        self.assertEqual(response.data, {"count": 12})
+        self.assertEqual(Question.objects.filter(text__startswith="Bulk match", category__code="API").count(), 12)
+        self.assertEqual(Question.objects.get(pk=other).category.code, "EDI")
+
     def test_invalid_question_data(self):
         for data in (
             {"question_type": "single_choice", "options": self.options[:1]},

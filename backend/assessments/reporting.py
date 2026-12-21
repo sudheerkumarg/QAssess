@@ -154,12 +154,21 @@ def exam_metrics(versions, filters, attempts):
     invites = {row["version_id"]: row["total"] for row in filtered_invitations(filters, attempts).filter(
         version_id__in=ids,
     ).order_by().values("version_id").annotate(total=Count("pk"))}
+    invite_registrants = dict(ExamInvitation.objects.filter(
+        version_id__in=ids, candidate__is_archived=False,
+    ).order_by().values("version_id").annotate(total=Count("candidate_id", distinct=True)).values_list("version_id", "total"))
+    category_registrants = dict(Candidate.objects.filter(
+        is_archived=False, category__code__in={version.configuration["category"] for version in versions},
+    ).order_by().values("category__code").annotate(total=Count("pk")).values_list("category__code", "total"))
     for version in versions:
         version_id = version.pk
         yield {
             "id": version.exam_id, "version_id": version_id, "version": version.number,
             "title": version.configuration["title"], "category": version.configuration["category"],
             "mode": version.configuration.get("access_mode"), "invitations": invites.get(version_id, 0),
+            "eligible_registrants": (invite_registrants.get(version_id, 0)
+                if version.configuration.get("access_mode") == Exam.Access.INVITATION
+                else category_registrants.get(version.configuration["category"], 0)),
         } | combine_metrics(
             {key: counts.get(version_id, {}).get(key, 0) for key in ATTEMPT_COUNTS},
             {key: scores.get(version_id, {}).get(key, 0 if key in ("finalized", "passed") else None) for key in RESULT_COUNTS},
@@ -189,6 +198,7 @@ def attempt_row(attempt):
         "started_at": attempt.started_at.isoformat(), "submitted_at": attempt.submitted_at.isoformat() if attempt.submitted_at else None,
         "submission_reason": attempt.submission_reason or None,
         "status": task.status if task else EvaluationTask.Status.PENDING if attempt.submitted_at else "started",
+        "score_status": "finalized" if attempt.report_revision is not None else "provisional",
         "revision": attempt.report_revision, "obtained_marks": rounded(attempt.report_obtained_marks),
         "maximum_marks": rounded(attempt.report_maximum_marks), "percentage": rounded(attempt.report_percentage),
         "passed": attempt.report_passed,
@@ -217,6 +227,9 @@ def dashboard(filters):
     ).order_by("-day")[:366]
     return metrics(attempts, results) | {
         "registered": candidate_population(filters, attempts).count(),
+        "started_candidates": attempts.values("candidate_id").order_by().distinct().count(),
+        "submitted_candidates": attempts.filter(submitted_at__isnull=False).values("candidate_id").order_by().distinct().count(),
+        "assessed_candidates": results.values("task__attempt__candidate_id").order_by().distinct().count(),
         "published": Exam.objects.annotate(report_version=Subquery(latest)).filter(
             state=Exam.State.PUBLISHED, ends_at__gt=timezone.now(), report_version__in=Subquery(version_ids),
         ).count(),

@@ -1,0 +1,94 @@
+{
+  "dataset_sha256": "0319ee4f72bd2cce205d91abc8b90863bcf202011c70e6cf9e941f7055a2be48",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_version": "descriptive-local-v3",
+  "timeout_seconds": 120,
+  "results": [
+    {
+      "id": "2-2",
+      "domain": "EDI acknowledgments",
+      "category": "Technically incorrect",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 36.338,
+      "status": "invalid_provider_response",
+      "ollama": {
+        "prompt_eval_count": 242,
+        "eval_count": 119,
+        "prompt_eval_duration": 2203672000,
+        "eval_duration": 33164040000
+      },
+      "diagnostic": "invalid_evidence"
+    }
+  ],
+  "target_cases": 1,
+  "metrics": {
+    "cases": 1,
+    "scored": 0,
+    "inferred": 1,
+    "empty_skipped": 0,
+    "exact_pct": null,
+    "within_half_pct": null,
+    "all_case_exact_pct": 0.0,
+    "all_case_within_half_pct": 0.0,
+    "mae": null,
+    "mean_difference": null,
+    "false_full_credit": 0,
+    "zero_mark_accuracy_pct": 0.0,
+    "invalid_responses": 1,
+    "provider_failures": 0,
+    "latency_median_s": 36.338,
+    "latency_p95_s": 36.338,
+    "telemetry_cases": 1,
+    "median_generated_tokens": 119,
+    "median_generation_s": 33.16404
+  },
+  "by_domain": {
+    "EDI acknowledgments": {
+      "cases": 1,
+      "scored": 0,
+      "inferred": 1,
+      "empty_skipped": 0,
+      "exact_pct": null,
+      "within_half_pct": null,
+      "all_case_exact_pct": 0.0,
+      "all_case_within_half_pct": 0.0,
+      "mae": null,
+      "mean_difference": null,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 0.0,
+      "invalid_responses": 1,
+      "provider_failures": 0,
+      "latency_median_s": 36.338,
+      "latency_p95_s": 36.338,
+      "telemetry_cases": 1,
+      "median_generated_tokens": 119,
+      "median_generation_s": 33.16404
+    }
+  },
+  "by_category": {
+    "Technically incorrect": {
+      "cases": 1,
+      "scored": 0,
+      "inferred": 1,
+      "empty_skipped": 0,
+      "exact_pct": null,
+      "within_half_pct": null,
+      "all_case_exact_pct": 0.0,
+      "all_case_within_half_pct": 0.0,
+      "mae": null,
+      "mean_difference": null,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 0.0,
+      "invalid_responses": 1,
+      "provider_failures": 0,
+      "latency_median_s": 36.338,
+      "latency_p95_s": 36.338,
+      "telemetry_cases": 1,
+      "median_generated_tokens": 119,
+      "median_generation_s": 33.16404
+    }
+  }
+}

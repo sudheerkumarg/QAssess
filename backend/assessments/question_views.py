@@ -11,7 +11,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
-from .models import ExamQuestion, Question
+from .models import Category, ExamQuestion, Question
 from .question_csv import import_questions, sample_csv
 from .question_serializers import QuestionSerializer, QuestionSummarySerializer
 
@@ -31,6 +31,16 @@ class QuestionPagination(PageNumberPagination):
     page_size = 10
 
 
+class QuestionBankPagination(QuestionPagination):
+    page_size_query_param = "page_size"
+    max_page_size = 500
+
+    def get_page_size(self, request):
+        if request.query_params.get("page_size") == "all":
+            return self.max_page_size
+        return super().get_page_size(request)
+
+
 class QuestionFilters(serializers.Serializer):
     category = serializers.CharField(max_length=16, required=False)
     question_type = serializers.ChoiceField(choices=Question.Type.choices, required=False)
@@ -41,8 +51,17 @@ class QuestionFilters(serializers.Serializer):
 
 
 class BulkQuestionAction(serializers.Serializer):
-    action = serializers.ChoiceField(choices=["activate", "deactivate", "delete"])
-    ids = serializers.ListField(child=serializers.IntegerField(min_value=1), min_length=1, max_length=100)
+    action = serializers.ChoiceField(choices=["activate", "deactivate", "delete", "change_category"])
+    ids = serializers.ListField(child=serializers.IntegerField(min_value=1), min_length=1, max_length=500, required=False)
+    filters = QuestionFilters(required=False)
+    category = serializers.SlugRelatedField(slug_field="code", queryset=Category.objects.filter(is_archived=False), required=False)
+
+    def validate(self, attrs):
+        if ("ids" in attrs) == ("filters" in attrs):
+            raise serializers.ValidationError("Select question IDs or all filtered results.")
+        if attrs["action"] == "change_category" and "category" not in attrs:
+            raise serializers.ValidationError({"category": "Choose a target category."})
+        return attrs
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -50,7 +69,7 @@ class QuestionViewSet(viewsets.ModelViewSet):
     queryset = Question.objects.all()
     serializer_class = QuestionSerializer
     permission_classes = [QuestionPermission]
-    pagination_class = QuestionPagination
+    pagination_class = QuestionBankPagination
 
     def get_serializer_class(self):
         return QuestionSummarySerializer if self.action == "list" else QuestionSerializer
@@ -65,9 +84,13 @@ class QuestionViewSet(viewsets.ModelViewSet):
             return queryset
         filters = QuestionFilters(data=self.request.query_params.dict())
         filters.is_valid(raise_exception=True)
+        return self.filter_questions(queryset, filters.validated_data)
+
+    @staticmethod
+    def filter_questions(queryset, filters):
         fields = {"category": "category__code", "search": "text__icontains"}
         return queryset.filter(**{
-            fields.get(key, key): value for key, value in filters.validated_data.items()
+            fields.get(key, key): value for key, value in filters.items()
         })
 
     def perform_create(self, serializer):
@@ -90,15 +113,24 @@ class QuestionViewSet(viewsets.ModelViewSet):
         permission = "delete" if action_name == "delete" else "change"
         if not request.user.has_perm(f"assessments.{permission}_question"):
             self.permission_denied(request)
-        ids = set(payload.validated_data["ids"])
+        if "filters" in payload.validated_data:
+            ids = set(self.filter_questions(Question.objects.all(), payload.validated_data["filters"])
+                      .order_by("pk").values_list("pk", flat=True)[:1001])
+            if len(ids) > 1000:
+                raise serializers.ValidationError({"filters": "Narrow the filters to at most 1,000 questions."})
+        else:
+            ids = set(payload.validated_data["ids"])
         questions = Question.objects.filter(pk__in=ids)
         locked_ids = list(questions.select_for_update().order_by("pk").values_list("pk", flat=True))
         if len(locked_ids) != len(ids):
             return Response({"detail": "Some selected questions no longer exist. Refresh and try again."}, status=409)
-        if action_name == "delete":
+        if action_name in {"delete", "change_category"}:
             if ExamQuestion.objects.filter(question_id__in=locked_ids).exists():
                 return Response({"detail": "Some selected questions belong to an exam. Deselect them or deactivate them instead."}, status=409)
+        if action_name == "delete":
             questions.delete()
+        elif action_name == "change_category":
+            questions.update(category=payload.validated_data["category"], updated_at=timezone.now())
         else:
             questions.update(is_active=action_name == "activate", updated_at=timezone.now())
         return Response({"count": len(locked_ids)})

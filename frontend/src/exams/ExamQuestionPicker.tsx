@@ -9,7 +9,7 @@ export function SelectedQuestions({ questions, remove }: {
   remove?: (id: number) => void;
 }) {
   return <div className="exam-selection">
-    <p><strong>{questions.length} questions · {totalMarks(questions)} marks</strong></p>
+    <p><strong>{questions.length} selected · {totalMarks(questions)} pool marks</strong></p>
     {!questions.length && <p>No questions selected.</p>}
     <ol className="exam-question-list">{questions.map(question =>
       <li key={question.id}>
@@ -36,6 +36,7 @@ export default function ExamQuestionPicker({ category, selected, onChange }: {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
+  const unselected = result?.results.filter(question => !selected.some(item => item.id === question.id)) ?? [];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -82,6 +83,9 @@ export default function ExamQuestionPicker({ category, selected, onChange }: {
       </div>}
       {!loading && result && <>
         {!result.results.length && <p>No active questions match these filters.</p>}
+        {!!result.results.length && <button type="button" className="secondary-button"
+          disabled={!unselected.length || selected.length + unselected.length > 250}
+          onClick={() => onChange([...selected, ...unselected])}>Select all on this page</button>}
         <ul className="exam-question-list">{result.results.map(question => {
           const included = selected.some(item => item.id === question.id);
           return <li key={question.id}>

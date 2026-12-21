@@ -23,19 +23,21 @@ const defaults = { start: "", end: "", category: "", exam: "", candidate: "", em
 type FilterKey = keyof typeof defaults;
 const filtersByTab: Record<Tab, FilterKey[]> = {
   overview: ["start", "end", "category"],
-  exams: ["start", "end", "category", "exam", "mode"],
-  candidates: ["start", "end", "category", "exam", "candidate", "employee_id", "search"],
+  exams: ["start", "end", "category", "exam", "status", "mode"],
+  candidates: ["start", "end", "category", "exam", "candidate", "employee_id", "status", "search"],
   questions: ["start", "end", "category", "exam", "search"],
   results: ["start", "end", "category", "exam", "candidate", "employee_id", "status", "outcome", "mode", "search"],
 };
 const stats = [
-  ["registered", "Registered candidates"], ["candidates", "Candidates assessed"], ["published", "Published exams"],
-  ["average", "Average finalized score"], ["pass_rate", "Overall pass rate"],
+  ["registered", "Registered candidates"], ["started_candidates", "Candidates who started"],
+  ["submitted_candidates", "Candidates who submitted"], ["assessed_candidates", "Candidates assessed"],
+  ["published", "Published exams"], ["average", "Average finalized score"], ["pass_rate", "Overall pass rate"],
+  ["pending", "Pending evaluations"],
 ] as const;
-const examColumns = ["title", "category", "version", "invitations", "candidates", "started", "submitted", "expired", "finalized",
-  "average", "highest", "lowest", "pass_rate", "completion_rate"];
-const historyColumns = ["candidate", "employee_id", "exam", "version", "category", "started_at", "submitted_at",
-  "submission_reason", "status", "obtained_marks", "maximum_marks", "percentage", "passed"];
+const examColumns = ["title", "category", "version", "eligible_registrants", "invitations", "candidates", "started", "submitted", "expired", "finalized",
+  "average", "highest", "lowest", "pass_rate", "fail_rate", "pending", "completion_rate"];
+const historyColumns = ["candidate", "employee_id", "exam", "exam_id", "version", "category", "started_at", "submitted_at",
+  "submission_reason", "status", "score_status", "obtained_marks", "maximum_marks", "percentage", "passed"];
 const reportKinds: Record<string, string> = { candidate: "Candidate performance", exam: "Exam performance", category: "Category summary",
   question: "Question breakdown", evaluation: "Evaluation status", result: "Individual result" };
 
@@ -48,7 +50,8 @@ function filtersForTab(values: typeof defaults, selectedTab: Tab): typeof defaul
 function label(key: string) {
   const names: Record<string, string> = { title: "Exam", started: "Started", candidate: "Candidate",
     average: "Average score", highest: "Highest score", lowest: "Lowest score", registered: "Registered candidates",
-    evaluated: "Evaluated", pending: "Awaiting evaluation", correct_rate: "Fully correct", passed: "Outcome" };
+    evaluated: "Evaluated", pending: "Awaiting evaluation", correct_rate: "Fully correct", passed: "Outcome",
+    difficulty: "Configured difficulty", exam_id: "Exam ID", eligible_registrants: "Eligible registered candidates" };
   return names[key] ?? key.replace(/_/g, " ").replace(/^./, char => char.toUpperCase());
 }
 
@@ -249,10 +252,13 @@ export default function Reporting({ csrf, permissions }: { csrf: string; permiss
     {data && "results" in data && <section className="staff-card question-panel">
       <h2>{candidate ? String(candidate.candidate) : version ? `${version.title} · Version ${version.version}` : tabs[tab]}</h2>
       {candidate && <p>{candidate.employee_id} · {candidate.email} · {candidate.category}</p>}
-      {version && <Table rows={[version]} columns={examColumns} />}
+      {version && <Table rows={[{ ...version, exam_id: version.id }]} columns={["exam_id", ...examColumns]} />}
       {detail ? <Table rows={data.results} columns={historyColumns} action={resultButton} />
-        : tab === "exams" ? <Table rows={data.results} columns={["id", ...examColumns]} action={row =>
-          <button className="secondary-button" onClick={() => open({ kind: "exam", id: Number(row.version_id) })}>View exam report</button>} />
+        : tab === "exams" ? <Table rows={data.results.map(row => ({ ...row, exam_id: row.id }))} columns={["exam_id", ...examColumns]} action={row => <>
+          <button className="secondary-button" onClick={() => open({ kind: "exam", id: Number(row.version_id) })}>View exam report</button>
+          <button className="secondary-button" onClick={() => void navigator.clipboard.writeText(String(row.exam_id))
+            .catch(() => setError("Could not copy the exam ID."))}>Copy exam ID</button>
+        </>} />
         : tab === "candidates" ? <Table rows={data.results} columns={["id", "candidate", "employee_id", "email", "category"]} action={row =>
           <button className="secondary-button" onClick={() => open({ kind: "candidate", id: Number(row.id) })}>View assessment history</button>} />
         : tab === "questions" ? <Table rows={data.results} columns={["exam", "version", "question_id", "text", "type", "category", "difficulty",

@@ -188,9 +188,9 @@ class DeliveryTests(APITestCase):
         version.configuration["integrity_policy"] = {"live_monitoring": True}
         version.save(update_fields=["configuration"])
         self.assertEqual(self.post("session/open/", self.identity).status_code, 200)
-        attempt_id = self.begin(self.open_exam).data["id"]
+        attempt_id = self.begin(self.open_exam).json()["id"]
         self.assertEqual(self.candidate.get(url).status_code, 403)
-        rows = self.staff.get(url).data["results"]
+        rows = self.staff.get(url).json()["results"]
         self.assertEqual([row["id"] for row in rows], [attempt_id])
         self.assertNotIn("answers", rows[0])
         self.post(f"attempts/{attempt_id}/", {})

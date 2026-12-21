@@ -245,7 +245,8 @@ export default function InvitationManagement({ csrf, permissions, canViewCandida
             </td>
             <td>{invitation.exam} / v{invitation.version}</td>
             <td><time dateTime={invitation.expires_at}>{dateLabel(invitation.expires_at)}</time></td>
-            <td>{invitation.attempts_used} / {invitation.max_attempts}</td>
+            <td>{invitation.attempts_used} used / {invitation.max_attempts} max
+              <small className="staff-subtext">{Math.max(0, invitation.max_attempts - invitation.attempts_used)} remaining</small></td>
             <td><span className="staff-status" data-tone={invitation.status === "completed" ? "positive" : invitation.status === "pending" ? "warning" : "neutral"}>
               {invitation.status.replace(/_/g, " ")}
             </span><small className="staff-subtext">{invitation.delivery_state.replace(/_/g, " ")}</small></td>
@@ -279,7 +280,8 @@ export default function InvitationManagement({ csrf, permissions, canViewCandida
           }}>Copy Invite + Code</button>}
       </div>}
       <ul className="exam-question-list">{challenges?.results.map(challenge => <li key={challenge.id}>
-        <div><strong>{challenge.email}</strong><span>{challenge.employee_id} · Request {challenge.id}</span></div>
+        <div><strong>{challenge.email}</strong><span>{challenge.employee_id} · Request {challenge.id}</span>
+          <span>Expires {dateLabel(challenge.expires_at)}</span></div>
         <button className="secondary-button" disabled={busy} onClick={() => void issue(challenge)}>Issue verification code</button>
       </li>)}</ul>
       {challenges && (challenges.previous || challenges.next) && <div className="question-actions">

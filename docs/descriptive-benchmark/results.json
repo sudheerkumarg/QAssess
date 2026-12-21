@@ -1,0 +1,1416 @@
+{
+  "dataset_sha256": "f97310acde1926da9838928972d64b9cc39f0161ded2c961aac769ee253bfd8c",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_version": "descriptive-local-v1",
+  "results": [
+    {
+      "id": "1-1",
+      "domain": "X12 and EDIFACT",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 59.838,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Correct X12 envelope pair",
+            "assessment": "Candidate correctly identifies ISA/IEA and ST/SE as X12 envelope boundaries."
+          },
+          {
+            "name": "Correct EDIFACT envelope pair",
+            "assessment": "Candidate correctly identifies UNB/UNZ and UNH/UNT as EDIFACT envelope boundaries."
+          },
+          {
+            "name": "Operational use of control references",
+            "assessment": "Candidate correctly links pairing of references to reconciliation of batches and messages, fulfilling the purpose requirement."
+          }
+        ],
+        "explanation": "The candidate accurately identifies both X12 and EDIF-FACT envelope structures and correctly connects the matching of control references to reconciliation, satisfying all evaluation criteria.",
+        "feedback": "Excellent response: fully addresses both envelope pairs and their operational use in reconciliation.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "1-2",
+      "domain": "X12 and EDIFACT",
+      "category": "Correct but incomplete",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "3.00",
+      "absolute_error": 1.0,
+      "seconds": 55.374,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "3.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Correct X12 envelope pair",
+            "assessment": "Correctly identifies ISA/IEA and ST/SE for X12 interchange and transaction levels."
+          },
+          {
+            "name": "Correct EDIFACT envelope pair",
+            "assessment": "Accurately identifies UNB/UNZ and UNH/UNT for EDIFACT interchange and messages."
+          },
+          {
+            "name": "Linking control references to operational use",
+            "assessment": "Fails to explicitly link control references to reconciliation, missing the required purpose."
+          }
+        ],
+        "explanation": "The candidate correctly identifies the envelope pairs for both standards but does not explicitly connect the control references to their operational use in reconciliation, which is required by the rubric.",
+        "feedback": "Include the operational purpose of matching control references, such as supporting reconciliation, to meet the full mark criteria.",
+        "missing_concepts": [
+          "reconciliation"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "1-3",
+      "domain": "X12 and EDIFACT",
+      "category": "Contradictory answer",
+      "reference_marks": "1.00",
+      "maximum_marks": "4.00",
+      "marks": "3.00",
+      "absolute_error": 2.0,
+      "seconds": 70.254,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "3.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Correct envelope pair for EDIFACT",
+            "assessment": "Correctly identifies UNB/UNZ and UNH/UNT for EDIFACT, earning 1 mark."
+          },
+          {
+            "name": "Correct envelope pair for X12",
+            "assessment": "Correctly identifies ISA/IEA and ST/SE for X12, earning 1 mark."
+          },
+          {
+            "name": "Accuracy of control reference matching",
+            "assessment": "States that control numbers need not match, which contradicts the expected purpose of matching for reconciliation, so this criterion is not met."
+          },
+          {
+            "name": "Operational use of control references",
+            "assessment": "Fails to link control references to reconciliation, missing the required 2 marks for this purpose; only 1 mark is awarded for identifying matching without its purpose."
+          }
+        ],
+        "explanation": "The candidate correctly identifies the envelope pairs for both standards, earning 2 marks. However, the claim that control numbers need not match and the absence of linking to reconciliation result in a failure on the key operational use criterion. Thus, only 3 out of 4 marks are awarded.",
+        "feedback": "Ensure that control references are matched and linked to reconciliation in operational contexts.",
+        "missing_concepts": [
+          "matching control references for reconciliation"
+        ],
+        "incorrect_statements": [
+          "control numbers need not match"
+        ],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "2-1",
+      "domain": "EDI acknowledgments",
+      "category": "Very short answer",
+      "reference_marks": "1.00",
+      "maximum_marks": "4.00",
+      "marks": "1.00",
+      "absolute_error": 0.0,
+      "seconds": 74.752,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "1.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "receipt",
+            "assessment": "The candidate answer correctly identifies acknowledgment of receipt, which earns 1 mark out of 2 for the receipt component as per the rubric's expectation of 'receipt' and 'syntactic acceptance or rejection'. The answer is incomplete and lacks the full scope of the 997's function."
+          },
+          {
+            "name": "syntactic_acceptance_or_rejection",
+            "assessment": "The candidate answer does not mention syntactic acceptance or rejection, missing the full technical function of the 997, and thus fails to earn the second mark for this component."
+          },
+          {
+            "name": "purchase_order_distinction",
+            "assessment": "The candidate answer does not address the difference between 997 and 855, missing the key comparative element required by the rubric."
+          }
+        ],
+        "explanation": "The candidate answer only states 'It acknowledges receipt', which is partially correct but incomplete. It fails to cover syntactic acceptance/rejection or the distinction between 997 and 855 as required by the rubric.",
+        "feedback": "To meet the full criteria, the answer must specify both syntactic acceptance or rejection and clearly differentiate the 997 from the 855 in function.",
+        "missing_concepts": [
+          "syntactic acceptance or rejection",
+          "difference from 855",
+          "purchase order context"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "2-2",
+      "domain": "EDI acknowledgments",
+      "category": "Technically incorrect",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": "0.00",
+      "absolute_error": 0.0,
+      "seconds": 79.898,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "0.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "receipt acknowledgment",
+            "assessment": "The candidate answer states 'authorizes payment' which does not match the expected 'acknowledges receipt and syntactic acceptance or rejection'. This is a significant inaccuracy and fails to meet the expected concept."
+          },
+          {
+            "name": "syntactic acceptance or rejection",
+            "assessment": "The candidate answer completely omits this key function of the 997, and instead introduces a false concept of 'authorizes payment' which is not part of the 997's purpose."
+          },
+          {
+            "name": "purchase order distinction",
+            "assessment": "The candidate incorrectly states that the 855 is a 'transport receipt', which is not accurate. The 855 is a seller's response to a purchase order, not a transport receipt."
+          },
+          {
+            "name": "concept coverage and accuracy",
+            "assessment": "The entire answer is conceptually incorrect and misrepresents both transaction types. It fails to address any of the correct functions or distinctions as per the expected answer."
+          }
+        ],
+        "explanation": "The candidate answer is technically incorrect and misrepresents the functions of both the X12 997 and 855. The 997 does not authorize payment or serve as a transport receipt; it confirms receipt and syntactic validity. The 85 or 855 is not a transport receipt but a business response to a purchase order.",
+        "feedback": "Please refer to the expected answer for accurate definitions of the X12 997 and 855 segments. The candidate answer contains significant factual errors and does not align with standard X12 transaction usage.",
+        "missing_concepts": [
+          "acknowledges receipt",
+          "syntactic acceptance or rejection",
+          "purchase order response"
+        ],
+        "incorrect_statements": [
+          "authorizes payment",
+          "transport receipt"
+        ],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "2-3",
+      "domain": "EDI acknowledgments",
+      "category": "Detailed but partially incorrect answer",
+      "reference_marks": "3.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 1.0,
+      "seconds": 54.326,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "receipt",
+            "assessment": "Candidate correctly identifies receipt of the document, earning 1 mark."
+          },
+          {
+            "name": "syntactic acceptance or rejection",
+            "assessment": "Candidate states 'can report syntactic errors', which implies syntactic rejection, and this is sufficient for 2 marks as it covers both acceptance and rejection."
+          },
+          {
+            "name": "purchase order distinction",
+            "assessment": "Candidate correctly identifies that 855 communicates business response to a purchase order, earning 1 mark."
+          },
+          {
+            "name": "accuracy and completeness",
+            "assessment": "The answer is technically accurate and covers all required elements without contradictions, fulfilling the full expected scope."
+          }
+        ],
+        "explanation": "The candidate answer fully meets the evaluation criteria: it correctly identifies receipt and syntactic error reporting for the 997, and accurately distinguishes the 855 as a business response to a purchase order. All components of the expected answer are addressed with appropriate technical precision.",
+        "feedback": "Well-structured and technically accurate. The distinction between syntactic validation and business response is clearly made.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "3-1",
+      "domain": "AS2 connectivity",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 42.571,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Disposition",
+            "assessment": "Correctly identifies MDN as reporting AS2 message disposition."
+          },
+          {
+            "name": "Signed receipt",
+            "assessment": "Accurately states that the signature authenticates receipt."
+          },
+          {
+            "name": "MIC verification",
+            "assessment": "Correctly explains that comparing MIC verifies payload integrity."
+          },
+          {
+            "name": "Separation of transport and business acceptance",
+            "assessment": "Clearly states that a separate business acknowledgment is needed, correctly distinguishing transport receipt from business acceptance."
+          }
+        ],
+        "explanation": "The candidate answer fully addresses all required elements: message disposition, signed receipt, MIC integrity verification, and explicitly separates transport receipt from business acceptance as required by the rubric.",
+        "feedback": "Excellent response that matches the expected answer in both technical accuracy and conceptual clarity.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "3-2",
+      "domain": "AS2 connectivity",
+      "category": "Missing important technical details",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.0,
+      "seconds": 44.752,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Disposition",
+            "assessment": "The candidate correctly identifies the MDN as a disposition receipt, earning 1 mark."
+          },
+          {
+            "name": "Signed receipt and authentication",
+            "assessment": "The candidate does not mention a signed receipt or authentication, missing 1 mark."
+          },
+          {
+            "name": "MIC and integrity",
+            "assessment": "The candidate does not mention MIC or payload integrity, missing 1 mark."
+          },
+          {
+            "name": "Separation of transport and business acceptance",
+            "assessment": "The candidate correctly states the MDN does not mean business acceptance, earning 1 mark."
+          }
+        ],
+        "explanation": "The answer correctly identifies the MDN as a disposition receipt and correctly separates transport receipt from business acceptance, but lacks key technical elements such as signed receipt and MIC for integrity verification.",
+        "feedback": "To improve, include details about signed receipts and MICs to fully address the technical aspects of AS2 MDN functionality.",
+        "missing_concepts": [
+          "signed receipt",
+          "MIC",
+          "payload integrity"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "3-3",
+      "domain": "AS2 connectivity",
+      "category": "Irrelevant answer",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": "0.00",
+      "absolute_error": 0.0,
+      "seconds": 48.144,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "0.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Disposition",
+            "assessment": "The candidate answer does not mention AS2 message disposition at all."
+          },
+          {
+            "name": "Signed receipt",
+            "assessment": "There is no reference to a signed MDN or receipt in the answer."
+          },
+          {
+            "name": "MIC explanation",
+            "assessment": "The answer contains no information about MIC or payload integrity."
+          },
+          {
+            "name": "Transport vs business acceptance",
+            "assessment": "The answer is entirely irrelevant and does not address business acceptance."
+          }
+        ],
+        "explanation": "The candidate answer is completely off-topic and fails to address any aspect of AS2 MDNs or their role in message handling or business acceptance.",
+        "feedback": "The response is unrelated to the question and does not contain any accurate or relevant information about AS2 MDNs or their function in business communication.",
+        "missing_concepts": [
+          "message disposition",
+          "signed receipt",
+          "MIC",
+          "business acceptance distinction"
+        ],
+        "incorrect_statements": [
+          "HTTP pages can display reports in many colors"
+        ],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "4-1",
+      "domain": "SFTP connectivity",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 54.63,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "server verification",
+            "assessment": "Candidate mentions 'pin the known server host key', which correctly identifies server host key verification, fulfilling the requirement."
+          },
+          {
+            "name": "client authentication",
+            "assessment": "Candidate states 'authenticate with a client key', which accurately reflects appropriate client authentication, meeting the criterion."
+          },
+          {
+            "name": "temporary upload",
+            "assessment": "Candidate includes 'upload under a temporary filename', which directly addresses the need for a temporary upload, satisfying the requirement."
+          },
+          {
+            "name": "final rename explanation",
+            "assessment": "Candidate explains that renaming ensures 'the consumer does not read a partial file', which correctly conveys the purpose of the final rename in protecting consumers."
+          }
+        ],
+        "explanation": "The candidate answer fully meets all evaluation criteria with accurate and complete responses, matching the expected answer in both content and intent.",
+        "feedback": "Excellent. All four required elements are clearly and correctly addressed with precise technical language.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "4-2",
+      "domain": "SFTP connectivity",
+      "category": "Partially correct",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.0,
+      "seconds": 56.75,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "server verification",
+            "assessment": "Not addressed in candidate answer."
+          },
+          {
+            "name": "client authentication",
+            "assessment": "Partially addressed \u2014 mentions client private key, which relates to authentication, but lacks full explanation."
+          },
+          {
+            "name": "temporary upload",
+            "assessment": "Mentioned via 'temporary filename', which is correct but incomplete."
+          },
+          {
+            "name": "final rename explanation",
+            "assessment": "No explanation of why final rename protects consumers."
+          }
+        ],
+        "explanation": "The candidate answer includes partial coverage of client authentication and temporary upload but fails to address server host key verification or explain the purpose of the final rename, which is essential for consumer protection.",
+        "feedback": "To meet the rubric, the answer must include server host key verification, a full explanation of client authentication, a clear description of temporary upload, and an explanation of how final rename protects consumers. The current response lacks these elements.",
+        "missing_concepts": [
+          "server host key verification",
+          "explanation of final rename's protective role"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "4-3",
+      "domain": "SFTP connectivity",
+      "category": "Empty answer",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": "0.00",
+      "absolute_error": 0,
+      "seconds": null,
+      "status": "empty_skipped"
+    },
+    {
+      "id": "5-1",
+      "domain": "DSV architecture",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 51.562,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "inbound validation",
+            "assessment": "Candidate mentions 'validate the inbound schema', which aligns with inbound validation as required in the rubric."
+          },
+          {
+            "name": "canonical mapping",
+            "assessment": "Candidate states 'map to a shared shipment event', which satisfies the requirement for canonical mapping to a standard event."
+          },
+          {
+            "name": "deduplication",
+            "assessment": "Candidate specifies 'deduplicate using partner and event ID', which meets the deduplication criterion with a stable key."
+          },
+          {
+            "name": "correlated routing with retry",
+            "assessment": "Candidate includes 'route with a correlation ID and retry transient failures', fulfilling both correlation and retry as required."
+          }
+        ],
+        "explanation": "The candidate answer fully satisfies all four evaluation criteria with precise, relevant, and technically accurate components, matching the expected answer in both concept and execution.",
+        "feedback": "Excellent alignment with the rubric; all required elements are clearly and correctly addressed.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "5-2",
+      "domain": "DSV architecture",
+      "category": "Partially correct",
+      "reference_marks": "1.50",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.5,
+      "seconds": 48.072,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "inbound validation",
+            "assessment": "Missing; no mention of validating partner payload."
+          },
+          {
+            "name": "canonical mapping",
+            "assessment": "Present; candidate correctly identifies mapping to canonical event."
+          },
+          {
+            "name": "deduplication",
+            "assessment": "Missing; no reference to deduplication by stable key."
+          },
+          {
+            "name": "correlated routing with retry",
+            "assessment": "Missing; only mentions sending, not correlation or retries."
+          }
+        ],
+        "explanation": "The candidate answer includes canonical mapping but omits critical components: inbound validation, deduplication, and correlated routing with retry. These are essential for reliability in a DSV-style logistics flow, and their absence reduces the technical completeness and reliability of the proposed design.",
+        "feedback": "To meet the rubric, the flow must include validation, deduplication, and retry mechanisms for reliable delivery. Simply sending a mapped event is insufficient without these safeguards.",
+        "missing_concepts": [
+          "inbound validation",
+          "deduplication",
+          "correlated routing with retry"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "5-3",
+      "domain": "DSV architecture",
+      "category": "Technically incorrect",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": "0.00",
+      "absolute_error": 0.0,
+      "seconds": 72.37,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "0.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "inbound validation",
+            "assessment": "Candidate answer omits validation entirely, instead proposing processing duplicates without validation, which contradicts the required inbound validation step."
+          },
+          {
+            "name": "canonical mapping",
+            "assessment": "No mention of mapping to a canonical shipment event; the answer fails to address this core design element."
+          },
+          {
+            "name": "deduplication",
+            "assessment": "Proposes processing every duplicate independently, which contradicts the requirement for deduplication by a stable key."
+          },
+          {
+            "name": "correlated routing with retry",
+            "assessment": "The answer suggests generating a new ID on each retry and processing independently, which undermines correlation and reliable routing with retries."
+          }
+        ],
+        "explanation": "The candidate answer completely fails to meet the required design components: it lacks validation, canonical mapping, deduplication, and proper correlation. Instead, it promotes independent processing of duplicates with no stable key or retry mechanism, violating the core principles of reliable shipment-status flow.",
+        "feedback": "A reliable shipment flow requires validation, canonical mapping, deduplication, and correlated routing with retries. The proposed answer contradicts all these requirements and does not align with the expected design.",
+        "missing_concepts": [
+          "inbound validation",
+          "canonical mapping",
+          "deduplication by stable key",
+          "correlated routing with retry"
+        ],
+        "incorrect_statements": [
+          "generate a different ID for every retry",
+          "process every duplicate independently without validation"
+        ],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "6-1",
+      "domain": "ESB and standard maps",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 44.563,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "decoupling",
+            "assessment": "The candidate answer correctly identifies that a shared schema decouples endpoints, fulfilling the decoupling requirement."
+          },
+          {
+            "name": "semantic_field_translation",
+            "assessment": "The candidate answer states that the partner map translates field meanings, which aligns with semantic field translation."
+          },
+          {
+            "name": "value_normalization",
+            "assessment": "The candidate answer mentions normalizing values such as units, which meets the value normalization criterion."
+          },
+          {
+            "name": "reporting_invalid_content",
+            "assessment": "The candidate answer includes reporting invalid or unmappable records, satisfying the reporting requirement."
+          }
+        ],
+        "explanation": "The candidate answer fully addresses all four components of the expected answer with accurate and relevant content, matching the evaluation guidelines exactly.",
+        "feedback": "Excellent response that correctly and completely covers all required aspects of canonical maps in an ESB.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "6-2",
+      "domain": "ESB and standard maps",
+      "category": "Correct but incomplete",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.0,
+      "seconds": 44.937,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "decoupling",
+            "assessment": "Correctly identifies decoupling of endpoints, which is a valid point."
+          },
+          {
+            "name": "semantic_field_translation",
+            "assessment": "Only mentions field translation without specifying semantic translation, which is insufficient."
+          },
+          {
+            "name": "value_normalization",
+            "assessment": "Does not mention value normalization, missing a key component."
+          },
+          {
+            "name": "reporting_invalid_content",
+            "assessment": "Does not address reporting invalid or unmappable content, a required element."
+          }
+        ],
+        "explanation": "The candidate answer correctly identifies decoupling but lacks detail on semantic field translation, value normalization, and reporting invalid content, which are all required by the rubric.",
+        "feedback": "To meet the full mark, the answer should explicitly include semantic field translation, value normalization, and reporting of invalid content in addition to decoupling.",
+        "missing_concepts": [
+          "semantic field translation",
+          "value normalization",
+          "reporting invalid content"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "6-3",
+      "domain": "ESB and standard maps",
+      "category": "Very short answer",
+      "reference_marks": "1.00",
+      "maximum_marks": "4.00",
+      "marks": "1.00",
+      "absolute_error": 0.0,
+      "seconds": 52.068,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "1.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "decoupling",
+            "assessment": "The candidate answer correctly identifies decoupling, which is a key benefit of canonical maps in an ESB, earning 1 mark."
+          },
+          {
+            "name": "semantic_field_translation",
+            "assessment": "The candidate answer does not address semantic field translation, missing this required component."
+          },
+          {
+            "name": "value_normalization",
+            "assessment": "The candidate answer does not mention value normalization, which is part of the expected functionality."
+          },
+          {
+            "name": "reporting_invalid_content",
+            "assessment": "The candidate answer does not include reporting invalid or unmappable content, a required aspect of map behavior."
+          }
+        ],
+        "explanation": "While the candidate correctly identifies decoupling, the answer is incomplete and misses the key functional aspects of canonical maps as specified in the rubric.",
+        "feedback": "To fully meet the rubric, the answer should include semantic field translation, value normalization, and reporting of invalid content in addition to decoupling.",
+        "missing_concepts": [
+          "semantic_field_translation",
+          "value_normalization",
+          "reporting_invalid_content"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "7-1",
+      "domain": "Lightwell rules and identities",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 55.112,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "identity",
+            "assessment": "Candidate answer states 'an identity resolves partner identifiers', which aligns with the expected 'an identity matches partner identifiers' under the hypothetical definition, thus correct and equivalent in meaning."
+          },
+          {
+            "name": "routing_rule",
+            "assessment": "Candidate answer states 'a rule chooses handling for matching conditions', which matches the expected 'rules select routing or processing under conditions', thus accurate and conceptually correct."
+          },
+          {
+            "name": "identity_validation",
+            "assessment": "Candidate answer includes 'validate that identities match unambiguously within scope', which corresponds to the expected 'validate uniqueness/scope of match', fulfilling the validation check requirement."
+          },
+          {
+            "name": "unmatched_traffic_test",
+            "assessment": "Candidate answer includes 'test routing including an unmatched case', which satisfies the expected 'test rule behavior including unmatched traffic', demonstrating correct coverage of the required test case."
+          }
+        ],
+        "explanation": "All four components of the rubric are fully addressed with accurate and equivalent explanations, matching the expected answer in both content and structure.",
+        "feedback": "The candidate answer is technically correct, complete, and fully aligned with the evaluation guidelines.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "7-2",
+      "domain": "Lightwell rules and identities",
+      "category": "Contradictory answer",
+      "reference_marks": "1.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 1.0,
+      "seconds": 79.844,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "identity_definition",
+            "assessment": "The candidate states 'an identity matches partner IDs', which is partially correct, but contradicts the hypothetical definition by claiming 'it never matches a partner identifier', which is inaccurate and invalid. This contradiction undermines correctness and is not aligned with the expected answer. Award 0.5 for partial correctness, 0.5 for the contradiction leading to loss of validity."
+          },
+          {
+            "name": "routing_rule_definition",
+            "assessment": "The candidate says 'rules select processing based on conditions', which is acceptable but does not match the expected 'rules select routing or processing under conditions'. The omission of 'routing' and vagueness in 'processing' reduces precision. Award 0.5 for partial alignment, 0.5 for missing key component 'routing'."
+          },
+          {
+            "name": "identity_validation",
+            "assessment": "The candidate does not include any validation check for identity uniqueness or scope. The claim about never matching is invalid and not a validation. Award 0.0 for missing required validation checks."
+          },
+          {
+            "name": "unmatched_traffic_test",
+            "assessment": "The candidate does not mention testing unmatched traffic. This required validation check is entirely absent. Award 0.0."
+          }
+        ],
+        "explanation": "The candidate's answer contains a contradictory and incorrect statement about identity matching, fails to include required validation checks, and omits key components of the routing rule and validation process. Only half of the required elements are correctly addressed, resulting in a score of 2.00 out of 4.00.",
+        "feedback": "Revise to align with the hypothetical definitions: identity must match partner identifiers, not fail to match. Include explicit validation checks for uniqueness and scope, and test behavior for unmatched traffic.",
+        "missing_concepts": [
+          "uniqueness/scope validation",
+          "unmatched traffic testing"
+        ],
+        "incorrect_statements": [
+          "it never matches a partner identifier"
+        ],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "7-3",
+      "domain": "Lightwell rules and identities",
+      "category": "Missing important technical details",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.0,
+      "seconds": 49.9,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "identity",
+            "assessment": "Correctly identifies that identities match partner identifiers, as per the expected answer."
+          },
+          {
+            "name": "routing_rule",
+            "assessment": "Correctly states that rules decide routing, but misses the full definition of selecting routing or processing under conditions as required."
+          },
+          {
+            "name": "validation_check",
+            "assessment": "Missing any mention of validation checks such as uniqueness/scope of match."
+          },
+          {
+            "name": "unmatched_traffic_test",
+            "assessment": "No mention of testing rule behavior for unmatched traffic, as required."
+          }
+        ],
+        "explanation": "The candidate answer correctly identifies the role of identities and routing rules but fails to include the required validation checks and unmatched traffic testing, as specified in the evaluation guidelines.",
+        "feedback": "Include validation of uniqueness and scope of identity match, and explicitly test rule behavior for unmatched traffic to meet the rubric requirements.",
+        "missing_concepts": [
+          "uniqueness/scope validation",
+          "unmatched traffic testing"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "8-1",
+      "domain": "IBM ACE and integration concepts",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 49.628,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Input node role",
+            "assessment": "Correctly identifies that the input node receives the message."
+          },
+          {
+            "name": "Compute node role",
+            "assessment": "Accurately states that the compute node transforms the message."
+          },
+          {
+            "name": "Failure path role",
+            "assessment": "Correctly identifies error handling and includes correlation ID for troubleshooting, which meets the requirement for correlation information."
+          },
+          {
+            "name": "Concept coverage and accuracy",
+            "assessment": "All key concepts are covered with precise and equivalent terminology to the expected answer."
+          }
+        ],
+        "explanation": "The candidate answer fully satisfies the rubric by correctly assigning roles to each node and including correlation information for error diagnosis, matching all evaluation guidelines.",
+        "feedback": "Excellent response that directly and accurately addresses each component of the ACE message flow.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "8-2",
+      "domain": "IBM ACE and integration concepts",
+      "category": "Detailed but partially incorrect answer",
+      "reference_marks": "3.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 1.0,
+      "seconds": 49.74,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Input node role",
+            "assessment": "Correctly identifies input receiving messages, earning 1 mark."
+          },
+          {
+            "name": "Compute node role",
+            "assessment": "Incorrectly states compute only forwards, not transforming; contradicts expected transformation; earns 0 marks."
+          },
+          {
+            "name": "Failure path role",
+            "assessment": "Correctly identifies failure routes handling exceptions and recording correlation IDs; earns 1 mark."
+          },
+          {
+            "name": "Correlation or tracing",
+            "assessment": "Mentions correlation IDs, which satisfies tracing requirement; earns 1 mark."
+          }
+        ],
+        "explanation": "The candidate correctly identifies input reception and failure path error handling with correlation, but incorrectly claims compute nodes cannot transform messages, which contradicts the expected transformation role. This error in compute node function reduces the score despite partial correctness.",
+        "feedback": "The compute node must transform the message, not just forward it. Ensure all roles align with the expected message flow.",
+        "missing_concepts": [
+          "message transformation by compute node"
+        ],
+        "incorrect_statements": [
+          "compute only forwards",
+          "compute cannot transform"
+        ],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "8-3",
+      "domain": "IBM ACE and integration concepts",
+      "category": "Empty answer",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": "0.00",
+      "absolute_error": 0,
+      "seconds": null,
+      "status": "empty_skipped"
+    },
+    {
+      "id": "9-1",
+      "domain": "APIs and technical fundamentals",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 57.208,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "same effect",
+            "assessment": "The candidate answer correctly states that retrying the operation leaves the intended effect unchanged, matching the expected answer's concept of 'same effect'. Full credit awarded."
+          },
+          {
+            "name": "stable key",
+            "assessment": "The candidate explicitly mentions the client reusing a stable key, which aligns with the expected answer's requirement for a stable idempotency key. Full credit awarded."
+          },
+          {
+            "name": "atomic persistence",
+            "assessment": "The candidate states the server stores the key and outcome atomically, accurately reflecting the expected requirement for atomic persistence. Full credit awarded."
+          },
+          {
+            "name": "returning original outcome",
+            "assessment": "The candidate correctly includes that the server returns the original outcome on retries, matching the expected answer. Full credit awarded."
+          }
+        ],
+        "explanation": "The candidate answer fully and accurately addresses all four components of the rubric, with clear, concise, and technically correct explanations for each required element.",
+        "feedback": "Excellent response that precisely matches the expected answer in both content and structure, demonstrating a complete understanding of API idempotency and safe retry mechanisms.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "9-2",
+      "domain": "APIs and technical fundamentals",
+      "category": "Irrelevant answer",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": "0.00",
+      "absolute_error": 0.0,
+      "seconds": 44.667,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "0.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "same effect",
+            "assessment": "The candidate answer does not address API idempotency or the effect of repeated operations."
+          },
+          {
+            "name": "stable key",
+            "assessment": "No mention of a stable idempotency key or its role in retries."
+          },
+          {
+            "name": "atomic persistence",
+            "assessment": "The answer is entirely unrelated to atomic persistence of outcomes."
+          },
+          {
+            "name": "returning original outcome",
+            "assessment": "No reference to returning the original result on retry."
+          }
+        ],
+        "explanation": "The candidate answer is completely off-topic, discussing JSON formatting rather than API idempotency or safe retries.",
+        "feedback": "API idempotency requires that repeated execution of an operation has the same effect. A client and server must use a stable idempotency key, persist the result atomically, and return the original outcome on retry to ensure safety during retries.",
+        "missing_concepts": [
+          "idempotency",
+          "stable key",
+          "atomic persistence",
+          "retry safety"
+        ],
+        "incorrect_statements": [
+          "JSON indentation makes documents readable"
+        ],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    },
+    {
+      "id": "9-3",
+      "domain": "APIs and technical fundamentals",
+      "category": "Partially correct",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.0,
+      "seconds": 54.2,
+      "status": "scored",
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "same effect",
+            "assessment": "The candidate answer implies the same effect, but does not explicitly state it. This is partially covered and earns 0.5 marks."
+          },
+          {
+            "name": "stable key",
+            "assessment": "The candidate mentions reusing the same key, which aligns with a stable idempotency key. This earns 0.5 marks."
+          },
+          {
+            "name": "atomic persistence",
+            "assessment": "The candidate does not mention persistence or atomicity, missing this key component. This earns 0 marks."
+          },
+          {
+            "name": "returning original outcome",
+            "assessment": "The candidate does not address returning the original outcome on retry. This earns 0 marks."
+          }
+        ],
+        "explanation": "The candidate correctly identifies reusing a key to ensure consistent behavior but omits critical elements like atomic persistence and returning the original outcome. The answer is technically correct in part but incomplete under the rubric's requirements.",
+        "feedback": "To fully satisfy the rubric, the answer should explicitly state that repeated requests have the same effect, use a stable idempotency key, persist the outcome atomically, and return the original outcome on retry.",
+        "missing_concepts": [
+          "atomic persistence",
+          "returning original outcome"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v1"
+      }
+    }
+  ],
+  "target_cases": 27,
+  "metrics": {
+    "cases": 27,
+    "scored": 27,
+    "inferred": 25,
+    "empty_skipped": 2,
+    "exact_pct": 77.78,
+    "within_half_pct": 81.48,
+    "mae": 0.24074074074074073,
+    "mean_difference": 0.16666666666666666,
+    "false_full_credit": 1,
+    "zero_mark_accuracy_pct": 100.0,
+    "invalid_responses": 0,
+    "provider_failures": 0,
+    "latency_median_s": 54.2,
+    "latency_p95_s": 79.844
+  },
+  "by_domain": {
+    "APIs and technical fundamentals": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 54.2,
+      "latency_p95_s": 57.208
+    },
+    "AS2 connectivity": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 44.752,
+      "latency_p95_s": 48.144
+    },
+    "DSV architecture": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 66.67,
+      "within_half_pct": 100.0,
+      "mae": 0.16666666666666666,
+      "mean_difference": 0.16666666666666666,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 51.562,
+      "latency_p95_s": 72.37
+    },
+    "EDI acknowledgments": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 66.67,
+      "within_half_pct": 66.67,
+      "mae": 0.3333333333333333,
+      "mean_difference": 0.3333333333333333,
+      "false_full_credit": 1,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 74.752,
+      "latency_p95_s": 79.898
+    },
+    "ESB and standard maps": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 44.937,
+      "latency_p95_s": 52.068
+    },
+    "IBM ACE and integration concepts": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 2,
+      "empty_skipped": 1,
+      "exact_pct": 66.67,
+      "within_half_pct": 66.67,
+      "mae": 0.3333333333333333,
+      "mean_difference": -0.3333333333333333,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 49.684,
+      "latency_p95_s": 49.74
+    },
+    "Lightwell rules and identities": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 66.67,
+      "within_half_pct": 66.67,
+      "mae": 0.3333333333333333,
+      "mean_difference": 0.3333333333333333,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 55.112,
+      "latency_p95_s": 79.844
+    },
+    "SFTP connectivity": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 2,
+      "empty_skipped": 1,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 55.69,
+      "latency_p95_s": 56.75
+    },
+    "X12 and EDIFACT": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 33.33,
+      "within_half_pct": 33.33,
+      "mae": 1.0,
+      "mean_difference": 1.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 59.838,
+      "latency_p95_s": 70.254
+    }
+  },
+  "by_category": {
+    "Contradictory answer": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 0.0,
+      "within_half_pct": 0.0,
+      "mae": 1.5,
+      "mean_difference": 1.5,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 75.049,
+      "latency_p95_s": 79.844
+    },
+    "Correct but incomplete": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 50.0,
+      "within_half_pct": 50.0,
+      "mae": 0.5,
+      "mean_difference": 0.5,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 50.1555,
+      "latency_p95_s": 55.374
+    },
+    "Detailed but partially incorrect answer": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 0.0,
+      "within_half_pct": 0.0,
+      "mae": 1.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 1,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 52.033,
+      "latency_p95_s": 54.326
+    },
+    "Empty answer": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 0,
+      "empty_skipped": 2,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": null,
+      "latency_p95_s": null
+    },
+    "Fully correct": {
+      "cases": 8,
+      "scored": 8,
+      "inferred": 8,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 53.096000000000004,
+      "latency_p95_s": 59.838
+    },
+    "Irrelevant answer": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 46.4055,
+      "latency_p95_s": 48.144
+    },
+    "Missing important technical details": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 47.326,
+      "latency_p95_s": 49.9
+    },
+    "Partially correct": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 66.67,
+      "within_half_pct": 100.0,
+      "mae": 0.16666666666666666,
+      "mean_difference": 0.16666666666666666,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 54.2,
+      "latency_p95_s": 56.75
+    },
+    "Technically incorrect": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 76.134,
+      "latency_p95_s": 79.898
+    },
+    "Very short answer": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 63.41,
+      "latency_p95_s": 74.752
+    }
+  }
+}

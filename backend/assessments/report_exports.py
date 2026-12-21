@@ -40,12 +40,12 @@ EXPORT_LEASE = timedelta(minutes=10)
 METRICS = ("candidates", "started", "submitted", "expired", "finalized", "pending", "average", "highest",
            "lowest", "pass_rate", "fail_rate", "completion_rate")
 COLUMNS = {
-    "candidate": ("candidate", "employee_id", "email", "registered_category", "exam", "version", "category",
-                  "mode", "started_at", "submitted_at", "status", "revision", "obtained_marks", "maximum_marks",
+    "candidate": ("candidate", "employee_id", "email", "registered_category", "exam_id", "exam", "version", "category",
+                  "mode", "started_at", "submitted_at", "status", "score_status", "revision", "obtained_marks", "maximum_marks",
                   "percentage", "passed"),
-    "evaluation": ("candidate", "employee_id", "exam", "version", "category", "mode", "started_at",
-                   "submitted_at", "submission_reason", "status", "revision"),
-    "exam": ("title", "category", "version", "mode", "invitations", *METRICS),
+    "evaluation": ("candidate", "employee_id", "exam_id", "exam", "version", "category", "mode", "started_at",
+                   "submitted_at", "submission_reason", "status", "score_status", "revision"),
+    "exam": ("id", "title", "category", "version", "mode", "invitations", "eligible_registrants", *METRICS),
     "category": ("category", "registered", *METRICS),
     "question": ("exam", "version", "question_id", "text", "type", "category", "difficulty", "method", "responses",
                  "evaluated", "correct_rate", "average_awarded", "maximum_marks"),

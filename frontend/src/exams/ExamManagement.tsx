@@ -15,7 +15,9 @@ const actionMessages: Record<ExamAction, [string, string]> = {
   reopen: ["Reopen this exam for editing? Its published history will remain available.", "Exam reopened as a draft."],
   duplicate: ["Create a new draft copy of this exam?", "Exam duplicated as a draft."],
   delete: ["Permanently delete this draft?", "Draft deleted."],
+  archive: ["Archive this exam? Existing attempts and versions will be kept.", "Exam archived."],
 };
+type BulkAction = "delete" | "archive" | "publish" | "unpublish";
 
 export default function ExamManagement({ csrfToken, permissions }: {
   csrfToken: string;
@@ -36,6 +38,8 @@ export default function ExamManagement({ csrfToken, permissions }: {
   const [listError, setListError] = useState("");
   const [operationError, setOperationError] = useState("");
   const [notice, setNotice] = useState("");
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkAction, setBulkAction] = useState<BulkAction | "">("");
 
   useEffect(() => {
     if (!permissions.view && !permissions.add) return;
@@ -134,8 +138,56 @@ export default function ExamManagement({ csrfToken, permissions }: {
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setPage(1);
     setQuery({ ...filter, search: filter.search.trim() });
+  }
+
+  useEffect(() => setSelectedIds([]), [query]);
+
+  async function selectMatchingExams() {
+    setBusy(true);
+    setOperationError("");
+    try {
+      const ids: number[] = [];
+      const params = new URLSearchParams(query);
+      for (let number = 1; ; number += 1) {
+        params.set("page", String(number));
+        const result = await request<Page<ExamSummary>>(`${examUrl}?${params}`);
+        if (result.count > 1000) throw new Error("Narrow the filters to at most 1,000 exams.");
+        ids.push(...result.results.map(exam => exam.id));
+        if (!result.next) break;
+      }
+      setSelectedIds([...new Set(ids)]);
+    } catch (error) {
+      setOperationError(message(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function applyBulkAction() {
+    if (!bulkAction || !selectedIds.length || busy ||
+        !window.confirm(`${bulkAction} ${selectedIds.length} selected exams? The server will reject ineligible exams.`)) return;
+    setBusy(true);
+    const failed: number[] = [];
+    const errors: string[] = [];
+    for (const id of selectedIds) {
+      try {
+        await request(`${examUrl}${id}/${bulkAction === "delete" ? "" : `${bulkAction}/`}`, {
+          method: bulkAction === "delete" ? "DELETE" : "POST", headers: { "X-CSRFToken": csrfToken },
+        });
+      } catch (failure) {
+        failed.push(id);
+        errors.push(`#${id}: ${message(failure)}`);
+      }
+    }
+    setNotice(`${selectedIds.length - failed.length} succeeded. ${failed.length} failed.`);
+    setOperationError(errors.slice(0, 10).join(" · "));
+    setSelectedIds(failed);
+    setPage(1);
+    refresh();
+    setBusy(false);
   }
 
   return <div className="question-bank">
@@ -156,7 +208,7 @@ export default function ExamManagement({ csrfToken, permissions }: {
       {totals && <section className="question-summary" aria-label="Exam status totals">
         <div className="question-grid">
           {Object.entries({ Total: totals.total, Draft: totals.draft, Published: totals.published,
-            Unpublished: totals.unpublished, Expired: totals.expired }).map(([label, value]) =>
+            Unpublished: totals.unpublished, Archived: totals.archived, Expired: totals.expired }).map(([label, value]) =>
             <div key={label} className="staff-card question-summary-card"><strong>{label}</strong><span>{value}</span></div>,
           )}
         </div>
@@ -176,20 +228,45 @@ export default function ExamManagement({ csrfToken, permissions }: {
             {Object.entries(EXAM_STATUSES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select></label>
           <div className="question-actions">
-            <button type="submit" className="staff-primary">Apply filters</button>
-            <button type="button" className="secondary-button" onClick={() => { setFilter(defaultFilters); setQuery(defaultFilters); setPage(1); }}>Clear</button>
+            <button type="submit" className="staff-primary" disabled={busy}>Apply filters</button>
+            <button type="button" className="secondary-button" disabled={busy} onClick={() => { setFilter(defaultFilters); setQuery(defaultFilters); setPage(1); }}>Clear</button>
           </div>
         </form>
         {loading && <p role="status">Loading exams…</p>}
         {listError && <p className="form-error" role="alert">{listError}</p>}
         {!loading && list && <>
           {!list.results.length && <p>No exams match these filters.</p>}
+          {!!list.results.length && (permissions.change || permissions.delete) && <div className="question-actions">
+            <span>{selectedIds.length} selected</span>
+            <button type="button" className="secondary-button" disabled={busy} onClick={() => void selectMatchingExams()}>
+              Select all {list.count} matching
+            </button>
+            <button type="button" className="secondary-button" disabled={busy || !selectedIds.length}
+              onClick={() => setSelectedIds([])}>Clear selection</button>
+            <label>Bulk action <select value={bulkAction} disabled={busy}
+              onChange={event => setBulkAction(event.target.value as BulkAction | "")}>
+              <option value="">Choose an action</option>
+              {permissions.change && <><option value="archive">Archive</option><option value="publish">Publish</option>
+                <option value="unpublish">Unpublish</option></>}
+              {permissions.delete && <option value="delete">Delete</option>}
+            </select></label>
+            <button className="staff-primary" disabled={busy || !bulkAction || !selectedIds.length}
+              onClick={() => void applyBulkAction()}>Apply</button>
+          </div>}
           {!!list.results.length && <div className="question-table-wrap">
             <table className="question-table exam-table">
-              <thead><tr>{["Exam", "Category", "Duration", "Marks", "Passing", "Questions", "Availability", "Status", "Actions"]
+              <thead><tr>{(permissions.change || permissions.delete) && <th scope="col">Select</th>}
+                {["Exam", "Exam ID", "Category", "Duration", "Pool marks", "Passing", "Pool size", "Availability", "Status", "Actions"]
                 .map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
               <tbody>{list.results.map(exam => <tr key={exam.id}>
-                <td>{exam.title}</td><td>{exam.category}</td><td>{exam.duration_minutes} min</td><td>{exam.total_marks}</td>
+                {(permissions.change || permissions.delete) && <td><input type="checkbox" checked={selectedIds.includes(exam.id)}
+                  aria-label={`Select exam ${exam.id}`} disabled={busy} onChange={event => setSelectedIds(ids =>
+                    event.target.checked ? [...ids, exam.id] : ids.filter(id => id !== exam.id)
+                  )} /></td>}
+                <td>{exam.title}</td><td>{exam.id} <button className="secondary-button" type="button"
+                  onClick={() => void navigator.clipboard.writeText(String(exam.id))
+                    .then(() => setNotice(`Exam ID ${exam.id} copied.`), () => setOperationError("Could not copy the exam ID."))}>Copy ID</button></td>
+                <td>{exam.category}</td><td>{exam.duration_minutes} min</td><td>{exam.total_marks}</td>
                 <td>{exam.passing_percentage}%</td><td>{exam.question_count}</td>
                 <td><time dateTime={exam.starts_at}>{dateLabel(exam.starts_at)}</time>
                   <span> to </span><time dateTime={exam.ends_at}>{dateLabel(exam.ends_at)}</time></td>

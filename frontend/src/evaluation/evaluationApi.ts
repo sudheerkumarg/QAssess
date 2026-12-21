@@ -9,6 +9,8 @@ export type EvaluationStatus = keyof typeof evaluationStatuses;
 export type EvaluationPermissions = Record<"view" | "mark" | "reevaluate", boolean>;
 export type EvaluationRow = {
   id: string; candidate: string; employee_id: string; exam: string; category: string;
+  exam_id: number; email: string; final_marks: number | null; final_maximum: number | null;
+  objective_evaluated: number; objective_total: number; descriptive_evaluated: number; descriptive_total: number;
   version: number; submitted_at: string; status: EvaluationStatus; evaluated_questions: number; total_questions: number;
 };
 export type Result = {

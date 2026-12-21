@@ -14,6 +14,10 @@ const countLabels = {
   awaiting_manual: "Awaiting manual marking", in_progress: "In progress", completed: "Completed",
 };
 type Counts = Record<keyof typeof countLabels, number>;
+type ExamOverview = {
+  exam_id: number; exam__title: string; exam__category__code: string;
+  submitted: number; pending: number; awaiting: number; automatic: number; completed: number; average: number | null;
+};
 const countTones: Record<keyof typeof countLabels, "positive" | "warning" | "info"> = {
   total: "info", pending: "warning", auto_graded: "positive",
   awaiting_manual: "warning", in_progress: "info", completed: "positive",
@@ -33,6 +37,9 @@ export default function EvaluationQueue({ csrf, permissions }: { csrf: string; p
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [monitorOpen, setMonitorOpen] = useState(false);
+  const [examId, setExamId] = useState<number | null>(() => new URLSearchParams(location.search).has("search") ? 0 : null);
+  const [examPage, setExamPage] = useState(1);
+  const [exams, setExams] = useState<Page<ExamOverview> | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,8 +51,19 @@ export default function EvaluationQueue({ csrf, permissions }: { csrf: string; p
   }, [reload]);
 
   useEffect(() => {
+    if (examId !== null) return;
+    const controller = new AbortController();
+    request<Page<ExamOverview>>(`${evaluationUrl}exams/?page=${examPage}`, { signal: controller.signal })
+      .then(value => { if (!controller.signal.aborted) setExams(value); })
+      .catch(failure => { if (!controller.signal.aborted) setError(message(failure)); });
+    return () => controller.abort();
+  }, [examId, examPage, reload]);
+
+  useEffect(() => {
+    if (examId === null) return;
     const controller = new AbortController();
     const query = new URLSearchParams({ page: String(page) });
+    if (examId) query.set("exam", String(examId));
     Object.entries(applied).forEach(([key, value]) => { if (value) query.set(key, value); });
     setLoading(true);
     request<Page<EvaluationRow>>(`${evaluationUrl}?${query}`, { signal: controller.signal })
@@ -53,7 +71,15 @@ export default function EvaluationQueue({ csrf, permissions }: { csrf: string; p
       .catch(failure => { if (!controller.signal.aborted) { setRows(null); setError(message(failure)); } })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [applied, page, reload]);
+  }, [applied, page, reload, examId]);
+
+  function openExam(id: number) {
+    setFilters(emptyFilters);
+    setApplied(emptyFilters);
+    setPage(1);
+    setRows(null);
+    setExamId(id);
+  }
 
   function filter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -92,10 +118,35 @@ export default function EvaluationQueue({ csrf, permissions }: { csrf: string; p
         <summary>Live integrity monitoring</summary>
         {monitorOpen && <LiveIntegrity />}
       </details>
-      <section className="staff-card question-panel">
-        <h2>Evaluation queue</h2>
+      {examId === null ? <section className="staff-card question-panel">
+        <h2>Evaluations by exam</h2>
+        <button type="button" className="secondary-button" onClick={() => openExam(0)}>View all attempts</button>
+        {!exams && !error && <p role="status">Loading exam evaluations…</p>}
+        {error && <button className="secondary-button" onClick={() => { setError(""); setReload(value => value + 1); }}>Retry</button>}
+        {exams && !exams.count && <p>No exams have submitted attempts.</p>}
+        {!!exams?.results.length && <>
+          <div className="question-table-wrap"><table className="question-table">
+            <thead><tr>{["Exam", "Exam ID", "Category", "Submitted", "Pending", "Manual marking", "Auto-graded", "Completed", "Average finalized"]
+              .map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+            <tbody>{exams.results.map(exam => <tr key={exam.exam_id}>
+              <td><button type="button" className="secondary-button" onClick={() => openExam(exam.exam_id)}>{exam.exam__title}</button></td>
+              <td><button type="button" className="secondary-button" aria-label={`Copy exam ID ${exam.exam_id}`}
+                onClick={() => void navigator.clipboard.writeText(String(exam.exam_id))
+                  .then(() => setNotice(`Exam ID ${exam.exam_id} copied.`), () => setError("Could not copy the exam ID."))}>{exam.exam_id}</button></td>
+              <td>{exam.exam__category__code}</td><td>{exam.submitted}</td><td>{exam.pending}</td><td>{exam.awaiting}</td>
+              <td>{exam.automatic}</td><td>{exam.completed}</td><td>{exam.average === null ? "—" : `${Number(exam.average).toFixed(2)}%`}</td>
+            </tr>)}</tbody>
+          </table></div>
+          <nav className="question-pagination" aria-label="Evaluation exam pages">
+            <button className="secondary-button" disabled={!exams.previous} onClick={() => setExamPage(value => value - 1)}>Previous</button>
+            <button className="secondary-button" disabled={!exams.next} onClick={() => setExamPage(value => value + 1)}>Next</button>
+          </nav>
+        </>}
+      </section> : <section className="staff-card question-panel">
+        <button type="button" className="secondary-button" onClick={() => setExamId(null)}>Back to exams</button>
+        <h2>{examId ? `Evaluation queue · Exam ${examId}` : "Evaluation queue"}</h2>
         <form onSubmit={filter} className="question-filters evaluation-filter-form">
-          <label>Search evaluations<input type="search" maxLength={200} value={filters.search} placeholder="Candidate, employee ID, or exam"
+          <label>Search evaluations<input type="search" maxLength={200} value={filters.search} placeholder="Candidate, employee ID, or email"
             onChange={event => setFilters({ ...filters, search: event.target.value })} /></label>
           <label>Category<select value={filters.category} onChange={event => setFilters({ ...filters, category: event.target.value })}>
             <option value="">All categories</option>
@@ -116,15 +167,16 @@ export default function EvaluationQueue({ csrf, permissions }: { csrf: string; p
         {!loading && rows && !rows.count && <p>No submitted attempts match these filters.</p>}
         {!loading && rows && !!rows.count && <>
           <div className="question-table-wrap"><table className="question-table">
-            <thead><tr>{["Candidate", "Exam", "Category", "Submitted", "Status", "Progress", "Actions"].map(label =>
+            <thead><tr>{["Candidate", "Exam", "Category", "Submitted", "Status", "Final marks", "Progress", "Actions"].map(label =>
               <th key={label} scope="col">{label}</th>,
             )}</tr></thead>
             <tbody>{rows.results.map(row => <tr key={row.id}>
-              <td>{row.candidate}<br />{row.employee_id}</td><td>{row.exam}</td><td>{row.category}</td>
+              <td>{row.candidate}<br />{row.employee_id}<br />{row.email}</td><td>{row.exam} · #{row.exam_id}</td><td>{row.category}</td>
               <td><time dateTime={row.submitted_at}>{dateLabel(row.submitted_at)}</time></td>
               <td><span className="staff-status" data-tone={row.status === "completed" ? "positive" : row.status === "awaiting_manual" ? "warning" : "info"}>
                 {evaluationStatuses[row.status]}
-              </span></td><td>{row.evaluated_questions} / {row.total_questions}</td>
+              </span></td><td>{row.final_marks === null ? "—" : `${row.final_marks} / ${row.final_maximum}`}</td>
+              <td>Objective {row.objective_evaluated}/{row.objective_total}<br />Descriptive {row.descriptive_evaluated}/{row.descriptive_total}</td>
               <td><button className="secondary-button" disabled={busy} onClick={() => void review(row.id)}>Review attempt</button></td>
             </tr>)}</tbody>
           </table></div>
@@ -135,7 +187,7 @@ export default function EvaluationQueue({ csrf, permissions }: { csrf: string; p
           </nav>
         </>}
         {error && <button className="secondary-button" onClick={() => { setError(""); setReload(value => value + 1); }}>Retry</button>}
-      </section>
+      </section>}
     </>}
   </div>;
 }

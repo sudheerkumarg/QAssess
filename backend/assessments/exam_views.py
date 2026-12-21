@@ -24,7 +24,7 @@ class ExamPermission(IsAdminUser):
     def has_permission(self, request, view):
         permission = {
             "create": "add", "duplicate": "add", "destroy": "delete", "update": "change",
-            "partial_update": "change", "publish": "change", "unpublish": "change", "reopen": "change",
+            "partial_update": "change", "publish": "change", "unpublish": "change", "reopen": "change", "archive": "change",
         }.get(view.action, "view")
         if not super().has_permission(request, view) or not request.user.has_perm(f"assessments.{permission}_exam"):
             return False
@@ -74,7 +74,7 @@ class ExamViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related("category")
-        if self.action in {"update", "partial_update", "destroy", "unpublish", "reopen", "duplicate"}:
+        if self.action in {"update", "partial_update", "destroy", "unpublish", "reopen", "duplicate", "archive"}:
             return queryset.select_for_update(of=("self",))
         if self.action != "list":
             return queryset
@@ -90,7 +90,10 @@ class ExamViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(category__code=criteria["category"])
         if criteria.get("search"):
             term = criteria["search"]
-            queryset = queryset.filter(Q(title__icontains=term) | Q(description__icontains=term))
+            matches = Q(title__icontains=term) | Q(description__icontains=term)
+            if term.isascii() and term.isdecimal() and len(term) < 19:
+                matches |= Q(pk=int(term))
+            queryset = queryset.filter(matches)
         if "status" in criteria:
             queryset = queryset.filter(status_filter(criteria["status"], self.now))
         if self.request.query_params.get("recent_runs") == "1":
@@ -130,7 +133,7 @@ class ExamViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, exam):
         require_state(exam, Exam.State.DRAFT)
-        if exam.versions.exists():
+        if exam.versions.exists() or ExamAttempt.objects.filter(exam=exam).exists():
             raise ExamConflict("An exam with publication history cannot be deleted.")
         exam.delete()
 
@@ -157,6 +160,14 @@ class ExamViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"])
     @transaction.atomic
+    def archive(self, request, pk=None):
+        exam = self.get_object()
+        exam.state = Exam.State.ARCHIVED
+        exam.save(update_fields=["state", "updated_at"])
+        return Response(self.get_serializer(exam).data)
+
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
     def reopen(self, request, pk=None):
         exam = self.get_object()
         require_state(exam, Exam.State.UNPUBLISHED)
@@ -168,10 +179,11 @@ class ExamViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def duplicate(self, request, pk=None):
         exam = self.get_object()
-        if exam.state == Exam.State.DRAFT:
+        version = exam.versions.first() if exam.state != Exam.State.DRAFT else None
+        if version is None:
             ids = selected_ids(exam)
         else:
-            ids = [question["id"] for question in exam.versions.first().questions]
+            ids = [question["id"] for question in version.questions]
         available = {
             question.pk: question for question in Question.objects.select_for_update().filter(
                 pk__in=ids, category_id=exam.category_id, is_active=True,
@@ -179,8 +191,12 @@ class ExamViewSet(viewsets.ModelViewSet):
         }
         questions = [available[pk] for pk in ids if pk in available]
         configuration = exam_configuration(exam)
+        available_counts = distribution_for(questions)
+        source_counts = version.configuration.get("distribution", exam.distribution) if version else exam.distribution
+        distribution = {kind: min(count, source_counts.get(kind, 0)) for kind, count in available_counts.items()}
         serializer = self.get_serializer(data=configuration | {
-            "title": f"Copy of {exam.title}"[:200], "distribution": distribution_for(questions),
+            "title": f"Copy of {exam.title}"[:200],
+            "distribution": distribution if sum(distribution.values()) else available_counts,
             "question_ids": [question.pk for question in questions],
         })
         serializer.is_valid(raise_exception=True)

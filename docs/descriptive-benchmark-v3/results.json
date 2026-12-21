@@ -1,0 +1,1303 @@
+{
+  "dataset_sha256": "f97310acde1926da9838928972d64b9cc39f0161ded2c961aac769ee253bfd8c",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_version": "descriptive-local-v3",
+  "timeout_seconds": 120,
+  "results": [
+    {
+      "id": "1-1",
+      "domain": "X12 and EDIFACT",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 70.493,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 280,
+        "eval_count": 177,
+        "prompt_eval_duration": 17776111000,
+        "eval_duration": 50732331000
+      },
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "ISA/IEA for X12 interchange; ST/SE for X12 transaction; UNB/UNZ for EDIFACT interchange; UNH/UNT for EDIFACT message; pairing references for reconciliation"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "Pairing the references helps reconcile batches and messages."
+          }
+        ],
+        "explanation": "Correct envelope pairs: ISA/IEA and ST/SE for X12; UNB/UNZ and UNH/UNT for EDIFACT. Correct operational use: pairing references helps reconcile batches and messages, supported by 'reconcile batches and messages' in candidate answer. All required concepts are present and accurately stated, with no contradictions or missing elements.",
+        "feedback": "Correct envelope pairs: ISA/IEA and ST/SE for X12; UNB/UNZ and UNH/UNT for EDIFACT. Correct operational use: pairing references helps reconcile batches and messages, supported by 'reconcile batches and messages' in candidate answer. All required concepts are present and accurately stated, with no contradictions or missing elements.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "1-2",
+      "domain": "X12 and EDIFACT",
+      "category": "Correct but incomplete",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "3.00",
+      "absolute_error": 1.0,
+      "seconds": 49.623,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 269,
+        "eval_count": 163,
+        "prompt_eval_duration": 2998971000,
+        "eval_duration": 46292672000
+      },
+      "proposal": {
+        "awarded_marks": "3.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "X12 ISA/IEA; X12 ST/SE; EDIFACT UNB/UNZ; EDIFACT UNH/UNT"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "Matching control references supports reconciliation."
+          }
+        ],
+        "explanation": "Correct envelope pairs: X12 ISA/IEA (1 mark), ST/SE (1 mark), EDIFACT UNB/UNZ (1 mark), UNH/UNT (1 mark). Missing: explicit link to reconciliation (only 1 of 2 marks for control references to purpose). No error in concepts, but purpose not stated.",
+        "feedback": "Correct envelope pairs: X12 ISA/IEA (1 mark), ST/SE (1 mark), EDIFACT UNB/UNZ (1 mark), UNH/UNT (1 mark). Missing: explicit link to reconciliation (only 1 of 2 marks for control references to purpose). No error in concepts, but purpose not stated.",
+        "missing_concepts": [
+          "linking control references to reconciliation"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "1-3",
+      "domain": "X12 and EDIFACT",
+      "category": "Contradictory answer",
+      "reference_marks": "1.00",
+      "maximum_marks": "4.00",
+      "marks": "3.00",
+      "absolute_error": 2.0,
+      "seconds": 51.533,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 273,
+        "eval_count": 176,
+        "prompt_eval_duration": 3260899000,
+        "eval_duration": 47342346000
+      },
+      "proposal": {
+        "awarded_marks": "3.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "EDIFACT uses UNB/UNZ and UNH/UNT; X12 uses ISA/IEA and ST/SE; matching control references supports reconciliation"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "Matching control references supports reconciliation."
+          }
+        ],
+        "explanation": "Correct envelope pairs: EDIFACT UNB/UNZ and UNH/UNT (1 mark), X12 ISA/IEA and ST/SE (1 mark). Partial credit for linking control references to reconciliation (1 mark). Incorrect claim 'control numbers need not match' contradicts expected use; deducts 1 mark from full 4. Total: 3/4.",
+        "feedback": "Correct envelope pairs: EDIFACT UNB/UNZ and UNH/UNT (1 mark), X12 ISA/IEA and ST/SE (1 mark). Partial credit for linking control references to reconciliation (1 mark). Incorrect claim 'control numbers need not match' contradicts expected use; deducts 1 mark from full 4. Total: 3/4.",
+        "missing_concepts": [
+          "ISA always closes the interchange"
+        ],
+        "incorrect_statements": [
+          "control numbers need not match"
+        ],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "2-1",
+      "domain": "EDI acknowledgments",
+      "category": "Very short answer",
+      "reference_marks": "1.00",
+      "maximum_marks": "4.00",
+      "marks": "1.00",
+      "absolute_error": 0.0,
+      "seconds": 36.278,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 227,
+        "eval_count": 102,
+        "prompt_eval_duration": 5831851000,
+        "eval_duration": 26850669000
+      },
+      "proposal": {
+        "awarded_marks": "1.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "receipt"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "It acknowledges receipt."
+          }
+        ],
+        "explanation": "Candidate correctly identifies 'acknowledges receipt' (1 mark as per rubric), but misses syntactic acceptance/rejection and the purchase order distinction. Only one of the required concepts is addressed.",
+        "feedback": "Candidate correctly identifies 'acknowledges receipt' (1 mark as per rubric), but misses syntactic acceptance/rejection and the purchase order distinction. Only one of the required concepts is addressed.",
+        "missing_concepts": [
+          "syntactic acceptance or rejection",
+          "purchase order distinction"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "2-2",
+      "domain": "EDI acknowledgments",
+      "category": "Technically incorrect",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 33.167,
+      "status": "invalid_provider_response",
+      "ollama": {
+        "prompt_eval_count": 242,
+        "eval_count": 119,
+        "prompt_eval_duration": 2204881000,
+        "eval_duration": 30788796000
+      },
+      "diagnostic": "invalid_mark_or_text_type"
+    },
+    {
+      "id": "2-3",
+      "domain": "EDI acknowledgments",
+      "category": "Detailed but partially incorrect answer",
+      "reference_marks": "3.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 69.839,
+      "status": "invalid_provider_response",
+      "ollama": {
+        "prompt_eval_count": 262,
+        "eval_count": 258,
+        "prompt_eval_duration": 3182568000,
+        "eval_duration": 66481706999
+      },
+      "diagnostic": "invalid_mark_or_text_type"
+    },
+    {
+      "id": "3-1",
+      "domain": "AS2 connectivity",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 47.092,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 256,
+        "eval_count": 151,
+        "prompt_eval_duration": 7065651000,
+        "eval_duration": 39784403000
+      },
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "MDN reports AS2 message disposition; Signed MDN authenticates receipt; MIC verifies payload integrity; Business acceptance is separate from transport receipt"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "A separate business acknowledgment is needed."
+          }
+        ],
+        "explanation": "The candidate correctly identifies MDN reporting message disposition (1), includes a signed receipt for authentication (1), explains MIC verification for payload integrity (1), and explicitly separates transport receipt from business acceptance (1). All required concepts are present and accurately supported with no contradictions or errors.",
+        "feedback": "The candidate correctly identifies MDN reporting message disposition (1), includes a signed receipt for authentication (1), explains MIC verification for payload integrity (1), and explicitly separates transport receipt from business acceptance (1). All required concepts are present and accurately supported with no contradictions or errors.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "3-2",
+      "domain": "AS2 connectivity",
+      "category": "Missing important technical details",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.0,
+      "seconds": 41.035,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 242,
+        "eval_count": 165,
+        "prompt_eval_duration": 1920253000,
+        "eval_duration": 38964726000
+      },
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "MDN is a disposition receipt; Does not mean business acceptance"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "The MDN is a disposition receipt. It does not mean the purchase order is accepted."
+          }
+        ],
+        "explanation": "Candidate correctly identifies MDN as a disposition receipt and correctly states it does not imply business acceptance. Missing: explanation of signed receipt, MIC for integrity, and clear separation between transport and business acceptance. Only two of the four required concepts are addressed with sufficient detail or support.",
+        "feedback": "Candidate correctly identifies MDN as a disposition receipt and correctly states it does not imply business acceptance. Missing: explanation of signed receipt, MIC for integrity, and clear separation between transport and business acceptance. Only two of the four required concepts are addressed with sufficient detail or support.",
+        "missing_concepts": [
+          "Signed receipt for authentication",
+          "MIC for payload integrity",
+          "Separation of transport and business acceptance"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "3-3",
+      "domain": "AS2 connectivity",
+      "category": "Irrelevant answer",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 18.269,
+      "status": "invalid_provider_response",
+      "ollama": {
+        "prompt_eval_count": 233,
+        "eval_count": 77,
+        "prompt_eval_duration": 1359168000,
+        "eval_duration": 16731576000
+      },
+      "diagnostic": "invalid_mark_or_text_type"
+    },
+    {
+      "id": "4-1",
+      "domain": "SFTP connectivity",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 41.98,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 244,
+        "eval_count": 149,
+        "prompt_eval_duration": 6292877000,
+        "eval_duration": 35461755000
+      },
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "verify server host key; authenticate client appropriately; upload using temporary name; final rename protects consumers"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "rename on completion so the consumer does not read a partial file"
+          }
+        ],
+        "explanation": "Pin the known server host key \u2192 matches 'verify server host key'. Authenticate with a client key \u2192 matches 'authenticate client appropriately'. Upload under a temporary filename \u2192 matches 'upload using temporary name'. Rename on completion so consumer does not read partial file \u2192 matches 'final rename achieves protection of consumers'. All required concepts are present and correctly explained with accurate technical equivalence.",
+        "feedback": "Pin the known server host key \u2192 matches 'verify server host key'. Authenticate with a client key \u2192 matches 'authenticate client appropriately'. Upload under a temporary filename \u2192 matches 'upload using temporary name'. Rename on completion so consumer does not read partial file \u2192 matches 'final rename achieves protection of consumers'. All required concepts are present and correctly explained with accurate technical equivalence.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "4-2",
+      "domain": "SFTP connectivity",
+      "category": "Partially correct",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.0,
+      "seconds": 29.023,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 223,
+        "eval_count": 116,
+        "prompt_eval_duration": 1936314000,
+        "eval_duration": 26901150000
+      },
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "client authentication; temporary upload"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "Use a client private key and upload under a temporary filename."
+          }
+        ],
+        "explanation": "Candidate correctly identifies client authentication (private key) and temporary upload, each worth 1 mark. Missing concepts: server host key verification and explanation of how final rename protects consumers. No evidence of final rename's purpose or consumer protection.",
+        "feedback": "Candidate correctly identifies client authentication (private key) and temporary upload, each worth 1 mark. Missing concepts: server host key verification and explanation of how final rename protects consumers. No evidence of final rename's purpose or consumer protection.",
+        "missing_concepts": [
+          "server host key verification",
+          "final rename protects consumers"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "4-3",
+      "domain": "SFTP connectivity",
+      "category": "Empty answer",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": "0.00",
+      "absolute_error": 0,
+      "seconds": null,
+      "status": "empty_skipped"
+    },
+    {
+      "id": "5-1",
+      "domain": "DSV architecture",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 37.303,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 260,
+        "eval_count": 138,
+        "prompt_eval_duration": 7275576000,
+        "eval_duration": 29807716000
+      },
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "inbound validation; canonical mapping; deduplication; correlated routing with retry"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "Validate the inbound schema, map to a shared shipment event, deduplicate using partner and event ID, then route with a correlation ID and retry transient failures."
+          }
+        ],
+        "explanation": "Inbound validation, canonical mapping, deduplication by stable key, and correlated routing with retry are all present and correctly implemented. Each required concept is explicitly supported by the candidate answer, with no material errors or contradictions.",
+        "feedback": "Inbound validation, canonical mapping, deduplication by stable key, and correlated routing with retry are all present and correctly implemented. Each required concept is explicitly supported by the candidate answer, with no material errors or contradictions.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "5-2",
+      "domain": "DSV architecture",
+      "category": "Partially correct",
+      "reference_marks": "1.50",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.5,
+      "seconds": 27.748,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 242,
+        "eval_count": 122,
+        "prompt_eval_duration": 1695038000,
+        "eval_duration": 25893717000
+      },
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "canonical mapping; routing to transport platform"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "Map to the canonical event"
+          }
+        ],
+        "explanation": "Candidate correctly identifies 'map to the canonical event' (1 mark) and 'send to the transport platform' (1 mark). Missing: inbound validation, deduplication, and correlated routing with retry. These are required by the rubric and not present.",
+        "feedback": "Candidate correctly identifies 'map to the canonical event' (1 mark) and 'send to the transport platform' (1 mark). Missing: inbound validation, deduplication, and correlated routing with retry. These are required by the rubric and not present.",
+        "missing_concepts": [
+          "inbound validation",
+          "deduplication",
+          "correlated routing with retry"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "5-3",
+      "domain": "DSV architecture",
+      "category": "Technically incorrect",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 32.611,
+      "status": "invalid_provider_response",
+      "ollama": {
+        "prompt_eval_count": 244,
+        "eval_count": 136,
+        "prompt_eval_duration": 1945024000,
+        "eval_duration": 30474337000
+      },
+      "diagnostic": "invalid_mark_or_text_type"
+    },
+    {
+      "id": "6-1",
+      "domain": "ESB and standard maps",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 54.093,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 235,
+        "eval_count": 171,
+        "prompt_eval_duration": 6255699000,
+        "eval_duration": 47549813000
+      },
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "decoupling endpoints; semantic field translation; value normalization (e.g., units); reporting invalid or unmappable records"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "The shared schema decouples endpoints. The partner map translates field meanings, normalizes values such as units, and reports invalid or unmappable records."
+          }
+        ],
+        "explanation": "The candidate answer correctly identifies decoupling via shared schema, semantic field translation, value normalization (e.g., units), and reporting invalid or unmappable records. All four required concepts are present and accurately supported, matching the expected answer in content and structure. No material errors or contradictions are present.",
+        "feedback": "The candidate answer correctly identifies decoupling via shared schema, semantic field translation, value normalization (e.g., units), and reporting invalid or unmappable records. All four required concepts are present and accurately supported, matching the expected answer in content and structure. No material errors or contradictions are present.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "6-2",
+      "domain": "ESB and standard maps",
+      "category": "Correct but incomplete",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.0,
+      "seconds": 30.773,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 221,
+        "eval_count": 106,
+        "prompt_eval_duration": 1834938000,
+        "eval_duration": 28618431000
+      },
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "decoupling; field translation"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "The canonical format decouples the endpoints. The partner map translates the fields."
+          }
+        ],
+        "explanation": "Candidate correctly identifies decoupling and field translation, but misses value normalization and reporting invalid content. Only two of the four required concepts are addressed.",
+        "feedback": "Candidate correctly identifies decoupling and field translation, but misses value normalization and reporting invalid content. Only two of the four required concepts are addressed.",
+        "missing_concepts": [
+          "value normalization",
+          "reporting invalid content"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "6-3",
+      "domain": "ESB and standard maps",
+      "category": "Very short answer",
+      "reference_marks": "1.00",
+      "maximum_marks": "4.00",
+      "marks": "1.00",
+      "absolute_error": 0.0,
+      "seconds": 27.127,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 211,
+        "eval_count": 98,
+        "prompt_eval_duration": 1293056000,
+        "eval_duration": 25508047000
+      },
+      "proposal": {
+        "awarded_marks": "1.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "decoupling"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "It decouples systems."
+          }
+        ],
+        "explanation": "Candidate correctly identifies decoupling, which is one of the required concepts. Missing: semantic field translation, value normalization, and reporting invalid content.",
+        "feedback": "Candidate correctly identifies decoupling, which is one of the required concepts. Missing: semantic field translation, value normalization, and reporting invalid content.",
+        "missing_concepts": [
+          "semantic field translation",
+          "value normalization",
+          "reporting invalid content"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "7-1",
+      "domain": "Lightwell rules and identities",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 57.156,
+      "status": "invalid_provider_response",
+      "ollama": {
+        "prompt_eval_count": 255,
+        "eval_count": 196,
+        "prompt_eval_duration": 6803149000,
+        "eval_duration": 50076419000
+      },
+      "diagnostic": "invalid_mark_or_text_type"
+    },
+    {
+      "id": "7-2",
+      "domain": "Lightwell rules and identities",
+      "category": "Contradictory answer",
+      "reference_marks": "1.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 43.497,
+      "status": "invalid_provider_response",
+      "ollama": {
+        "prompt_eval_count": 243,
+        "eval_count": 165,
+        "prompt_eval_duration": 2069355000,
+        "eval_duration": 41033206000
+      },
+      "diagnostic": "invalid_mark_or_text_type"
+    },
+    {
+      "id": "7-3",
+      "domain": "Lightwell rules and identities",
+      "category": "Missing important technical details",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "2.00",
+      "absolute_error": 0.0,
+      "seconds": 28.726,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 238,
+        "eval_count": 112,
+        "prompt_eval_duration": 2229046000,
+        "eval_duration": 26290286000
+      },
+      "proposal": {
+        "awarded_marks": "2.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "identity; routing rule"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "Identities match partner IDs, and rules decide where the matching transactions are routed."
+          }
+        ],
+        "explanation": "Candidate correctly identifies identity and routing rule functions. Missing validation checks: no mention of uniqueness/scope of match or testing unmatched traffic. Only two out of four required concepts addressed.",
+        "feedback": "Candidate correctly identifies identity and routing rule functions. Missing validation checks: no mention of uniqueness/scope of match or testing unmatched traffic. Only two out of four required concepts addressed.",
+        "missing_concepts": [
+          "uniqueness/scope of match",
+          "testing unmatched traffic"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "8-1",
+      "domain": "IBM ACE and integration concepts",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 40.141,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 237,
+        "eval_count": 159,
+        "prompt_eval_duration": 5901271000,
+        "eval_duration": 34007192000
+      },
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "input receives message; compute transforms message; failure path handles errors; correlation information recorded for diagnosis"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "The candidate answer states: 'The input node receives the message, the Compute node transforms it, and the failure route handles errors while recording a correlation ID for troubleshooting.' This aligns with the expected answer in all required aspects."
+          }
+        ],
+        "explanation": "Input node: receives the message. Compute node: transforms the message. Failure path: handles errors and records correlation ID for diagnosis. All required concepts are present and correctly stated, matching the expected answer with equivalent technical expression.",
+        "feedback": "Input node: receives the message. Compute node: transforms the message. Failure path: handles errors and records correlation ID for diagnosis. All required concepts are present and correctly stated, matching the expected answer with equivalent technical expression.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "8-2",
+      "domain": "IBM ACE and integration concepts",
+      "category": "Detailed but partially incorrect answer",
+      "reference_marks": "3.00",
+      "maximum_marks": "4.00",
+      "marks": "3.00",
+      "absolute_error": 0.0,
+      "seconds": 31.725,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 233,
+        "eval_count": 138,
+        "prompt_eval_duration": 2330639000,
+        "eval_duration": 29167490000
+      },
+      "proposal": {
+        "awarded_marks": "3.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "input receives messages; failure paths handle errors and record correlation IDs"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "Failure routes handle exceptions, recording correlation IDs. Input receives messages."
+          }
+        ],
+        "explanation": "Input node receives messages \u2014 correct. Compute node is stated to only forward, contradicting expected transformation; this is a material error. Failure paths handle errors and record correlation \u2014 correct. Missing concept of correlation for diagnosis. One mark deducted for incorrect claim about compute node.",
+        "feedback": "Input node receives messages \u2014 correct. Compute node is stated to only forward, contradicting expected transformation; this is a material error. Failure paths handle errors and record correlation \u2014 correct. Missing concept of correlation for diagnosis. One mark deducted for incorrect claim about compute node.",
+        "missing_concepts": [
+          "compute transforms messages"
+        ],
+        "incorrect_statements": [
+          "compute only forwards and cannot transform"
+        ],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "8-3",
+      "domain": "IBM ACE and integration concepts",
+      "category": "Empty answer",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": "0.00",
+      "absolute_error": 0,
+      "seconds": null,
+      "status": "empty_skipped"
+    },
+    {
+      "id": "9-1",
+      "domain": "APIs and technical fundamentals",
+      "category": "Fully correct",
+      "reference_marks": "4.00",
+      "maximum_marks": "4.00",
+      "marks": "4.00",
+      "absolute_error": 0.0,
+      "seconds": 59.724,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 256,
+        "eval_count": 213,
+        "prompt_eval_duration": 6878676000,
+        "eval_duration": 52184164000
+      },
+      "proposal": {
+        "awarded_marks": "4.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "repeating the logical operation has the same intended effect; reuse a stable idempotency key; server stores the key and outcome atomically; returns the original outcome on retries"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "Retrying the logical operation leaves the intended effect unchanged. The client reuses a stable key; the server stores the key and outcome atomically and returns the original outcome on retries."
+          }
+        ],
+        "explanation": "Candidate correctly identifies that retrying the operation has the same intended effect (1 mark), reuses a stable idempotency key (1 mark), implements atomic persistence of key and outcome (1 mark), and returns the original outcome on retry (1 mark). All required concepts are present and accurately stated, with no contradictions or missing elements. Full marks awarded as per rubric weights and expected answer alignment.",
+        "feedback": "Candidate correctly identifies that retrying the operation has the same intended effect (1 mark), reuses a stable idempotency key (1 mark), implements atomic persistence of key and outcome (1 mark), and returns the original outcome on retry (1 mark). All required concepts are present and accurately stated, with no contradictions or missing elements. Full marks awarded as per rubric weights and expected answer alignment.",
+        "missing_concepts": [],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    },
+    {
+      "id": "9-2",
+      "domain": "APIs and technical fundamentals",
+      "category": "Irrelevant answer",
+      "reference_marks": "0.00",
+      "maximum_marks": "4.00",
+      "marks": null,
+      "absolute_error": null,
+      "seconds": 19.124,
+      "status": "invalid_provider_response",
+      "ollama": {
+        "prompt_eval_count": 226,
+        "eval_count": 76,
+        "prompt_eval_duration": 1438278000,
+        "eval_duration": 17389018000
+      },
+      "diagnostic": "invalid_mark_or_text_type"
+    },
+    {
+      "id": "9-3",
+      "domain": "APIs and technical fundamentals",
+      "category": "Partially correct",
+      "reference_marks": "2.00",
+      "maximum_marks": "4.00",
+      "marks": "1.00",
+      "absolute_error": 1.0,
+      "seconds": 25.839,
+      "status": "scored",
+      "ollama": {
+        "prompt_eval_count": 242,
+        "eval_count": 108,
+        "prompt_eval_duration": 2088607000,
+        "eval_duration": 23614204000
+      },
+      "proposal": {
+        "awarded_marks": "1.00",
+        "maximum_marks": "4.00",
+        "criteria": [
+          {
+            "name": "Supported concepts",
+            "assessment": "same effect"
+          },
+          {
+            "name": "Answer evidence",
+            "assessment": "repeated requests have the same effect"
+          }
+        ],
+        "explanation": "Candidate correctly identifies reuse of a stable idempotency key to ensure repeated requests have the same effect. Missing concepts: atomic persistence and returning the original outcome on retry. Only one of the four required elements is addressed.",
+        "feedback": "Candidate correctly identifies reuse of a stable idempotency key to ensure repeated requests have the same effect. Missing concepts: atomic persistence and returning the original outcome on retry. Only one of the four required elements is addressed.",
+        "missing_concepts": [
+          "stable key",
+          "atomic persistence",
+          "returning original outcome"
+        ],
+        "incorrect_statements": [],
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "prompt_version": "descriptive-local-v3"
+      }
+    }
+  ],
+  "target_cases": 27,
+  "metrics": {
+    "cases": 27,
+    "scored": 20,
+    "inferred": 25,
+    "empty_skipped": 2,
+    "exact_pct": 80.0,
+    "within_half_pct": 85.0,
+    "all_case_exact_pct": 59.26,
+    "all_case_within_half_pct": 62.96,
+    "mae": 0.225,
+    "mean_difference": 0.125,
+    "false_full_credit": 0,
+    "zero_mark_accuracy_pct": 33.33,
+    "invalid_responses": 7,
+    "provider_failures": 0,
+    "latency_median_s": 37.303,
+    "latency_p95_s": 69.839,
+    "telemetry_cases": 25,
+    "median_generated_tokens": 138,
+    "median_generation_s": 30.788796
+  },
+  "by_domain": {
+    "APIs and technical fundamentals": {
+      "cases": 3,
+      "scored": 2,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 50.0,
+      "within_half_pct": 50.0,
+      "all_case_exact_pct": 33.33,
+      "all_case_within_half_pct": 33.33,
+      "mae": 0.5,
+      "mean_difference": -0.5,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 0.0,
+      "invalid_responses": 1,
+      "provider_failures": 0,
+      "latency_median_s": 25.839,
+      "latency_p95_s": 59.724,
+      "telemetry_cases": 3,
+      "median_generated_tokens": 108,
+      "median_generation_s": 23.614204
+    },
+    "AS2 connectivity": {
+      "cases": 3,
+      "scored": 2,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 66.67,
+      "all_case_within_half_pct": 66.67,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 0.0,
+      "invalid_responses": 1,
+      "provider_failures": 0,
+      "latency_median_s": 41.035,
+      "latency_p95_s": 47.092,
+      "telemetry_cases": 3,
+      "median_generated_tokens": 151,
+      "median_generation_s": 38.964726
+    },
+    "DSV architecture": {
+      "cases": 3,
+      "scored": 2,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 50.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 33.33,
+      "all_case_within_half_pct": 66.67,
+      "mae": 0.25,
+      "mean_difference": 0.25,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 0.0,
+      "invalid_responses": 1,
+      "provider_failures": 0,
+      "latency_median_s": 32.611,
+      "latency_p95_s": 37.303,
+      "telemetry_cases": 3,
+      "median_generated_tokens": 136,
+      "median_generation_s": 29.807716
+    },
+    "EDI acknowledgments": {
+      "cases": 3,
+      "scored": 1,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 33.33,
+      "all_case_within_half_pct": 33.33,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 0.0,
+      "invalid_responses": 2,
+      "provider_failures": 0,
+      "latency_median_s": 36.278,
+      "latency_p95_s": 69.839,
+      "telemetry_cases": 3,
+      "median_generated_tokens": 119,
+      "median_generation_s": 30.788796
+    },
+    "ESB and standard maps": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 100.0,
+      "all_case_within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 30.773,
+      "latency_p95_s": 54.093,
+      "telemetry_cases": 3,
+      "median_generated_tokens": 106,
+      "median_generation_s": 28.618431
+    },
+    "IBM ACE and integration concepts": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 2,
+      "empty_skipped": 1,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 100.0,
+      "all_case_within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 35.933,
+      "latency_p95_s": 40.141,
+      "telemetry_cases": 2,
+      "median_generated_tokens": 148.5,
+      "median_generation_s": 31.587341000000002
+    },
+    "Lightwell rules and identities": {
+      "cases": 3,
+      "scored": 1,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 33.33,
+      "all_case_within_half_pct": 33.33,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 2,
+      "provider_failures": 0,
+      "latency_median_s": 43.497,
+      "latency_p95_s": 57.156,
+      "telemetry_cases": 3,
+      "median_generated_tokens": 165,
+      "median_generation_s": 41.033206
+    },
+    "SFTP connectivity": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 2,
+      "empty_skipped": 1,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 100.0,
+      "all_case_within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 35.5015,
+      "latency_p95_s": 41.98,
+      "telemetry_cases": 2,
+      "median_generated_tokens": 132.5,
+      "median_generation_s": 31.1814525
+    },
+    "X12 and EDIFACT": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 33.33,
+      "within_half_pct": 33.33,
+      "all_case_exact_pct": 33.33,
+      "all_case_within_half_pct": 33.33,
+      "mae": 1.0,
+      "mean_difference": 1.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 51.533,
+      "latency_p95_s": 70.493,
+      "telemetry_cases": 3,
+      "median_generated_tokens": 176,
+      "median_generation_s": 47.342346
+    }
+  },
+  "by_category": {
+    "Contradictory answer": {
+      "cases": 2,
+      "scored": 1,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 0.0,
+      "within_half_pct": 0.0,
+      "all_case_exact_pct": 0.0,
+      "all_case_within_half_pct": 0.0,
+      "mae": 2.0,
+      "mean_difference": 2.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 1,
+      "provider_failures": 0,
+      "latency_median_s": 47.515,
+      "latency_p95_s": 51.533,
+      "telemetry_cases": 2,
+      "median_generated_tokens": 170.5,
+      "median_generation_s": 44.187776
+    },
+    "Correct but incomplete": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 50.0,
+      "within_half_pct": 50.0,
+      "all_case_exact_pct": 50.0,
+      "all_case_within_half_pct": 50.0,
+      "mae": 0.5,
+      "mean_difference": 0.5,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 40.198,
+      "latency_p95_s": 49.623,
+      "telemetry_cases": 2,
+      "median_generated_tokens": 134.5,
+      "median_generation_s": 37.4555515
+    },
+    "Detailed but partially incorrect answer": {
+      "cases": 2,
+      "scored": 1,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 50.0,
+      "all_case_within_half_pct": 50.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 1,
+      "provider_failures": 0,
+      "latency_median_s": 50.782,
+      "latency_p95_s": 69.839,
+      "telemetry_cases": 2,
+      "median_generated_tokens": 198.0,
+      "median_generation_s": 47.8245984995
+    },
+    "Empty answer": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 0,
+      "empty_skipped": 2,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 100.0,
+      "all_case_within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 100.0,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": null,
+      "latency_p95_s": null,
+      "telemetry_cases": 0,
+      "median_generated_tokens": null,
+      "median_generation_s": null
+    },
+    "Fully correct": {
+      "cases": 8,
+      "scored": 7,
+      "inferred": 8,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 87.5,
+      "all_case_within_half_pct": 87.5,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 1,
+      "provider_failures": 0,
+      "latency_median_s": 50.5925,
+      "latency_p95_s": 70.493,
+      "telemetry_cases": 8,
+      "median_generated_tokens": 165.0,
+      "median_generation_s": 43.667108
+    },
+    "Irrelevant answer": {
+      "cases": 2,
+      "scored": 0,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": null,
+      "within_half_pct": null,
+      "all_case_exact_pct": 0.0,
+      "all_case_within_half_pct": 0.0,
+      "mae": null,
+      "mean_difference": null,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 0.0,
+      "invalid_responses": 2,
+      "provider_failures": 0,
+      "latency_median_s": 18.6965,
+      "latency_p95_s": 19.124,
+      "telemetry_cases": 2,
+      "median_generated_tokens": 76.5,
+      "median_generation_s": 17.060297
+    },
+    "Missing important technical details": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 100.0,
+      "all_case_within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 34.8805,
+      "latency_p95_s": 41.035,
+      "telemetry_cases": 2,
+      "median_generated_tokens": 138.5,
+      "median_generation_s": 32.627506
+    },
+    "Partially correct": {
+      "cases": 3,
+      "scored": 3,
+      "inferred": 3,
+      "empty_skipped": 0,
+      "exact_pct": 33.33,
+      "within_half_pct": 66.67,
+      "all_case_exact_pct": 33.33,
+      "all_case_within_half_pct": 66.67,
+      "mae": 0.5,
+      "mean_difference": -0.16666666666666666,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 27.748,
+      "latency_p95_s": 29.023,
+      "telemetry_cases": 3,
+      "median_generated_tokens": 116,
+      "median_generation_s": 25.893717
+    },
+    "Technically incorrect": {
+      "cases": 2,
+      "scored": 0,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": null,
+      "within_half_pct": null,
+      "all_case_exact_pct": 0.0,
+      "all_case_within_half_pct": 0.0,
+      "mae": null,
+      "mean_difference": null,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": 0.0,
+      "invalid_responses": 2,
+      "provider_failures": 0,
+      "latency_median_s": 32.888999999999996,
+      "latency_p95_s": 33.167,
+      "telemetry_cases": 2,
+      "median_generated_tokens": 127.5,
+      "median_generation_s": 30.631566499999998
+    },
+    "Very short answer": {
+      "cases": 2,
+      "scored": 2,
+      "inferred": 2,
+      "empty_skipped": 0,
+      "exact_pct": 100.0,
+      "within_half_pct": 100.0,
+      "all_case_exact_pct": 100.0,
+      "all_case_within_half_pct": 100.0,
+      "mae": 0.0,
+      "mean_difference": 0.0,
+      "false_full_credit": 0,
+      "zero_mark_accuracy_pct": null,
+      "invalid_responses": 0,
+      "provider_failures": 0,
+      "latency_median_s": 31.7025,
+      "latency_p95_s": 36.278,
+      "telemetry_cases": 2,
+      "median_generated_tokens": 100.0,
+      "median_generation_s": 26.179358
+    }
+  }
+}

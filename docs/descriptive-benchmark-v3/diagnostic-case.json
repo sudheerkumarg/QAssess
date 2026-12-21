@@ -1,0 +1,13 @@
+﻿[
+    {
+        "id":  "2-2",
+        "domain":  "EDI acknowledgments",
+        "category":  "Technically incorrect",
+        "question":  "What does an X12 997 confirm, and how does it differ from an 855?",
+        "maximum_marks":  "4.00",
+        "expected_answer":  "A 997 acknowledges receipt and syntactic acceptance or rejection. An 855 communicates the seller\u0027s business response to a purchase order.",
+        "evaluation_guidelines":  "Award 1 mark for receipt, 2 for syntactic acceptance or rejection, and 1 for the purchase order distinction.",
+        "candidate_answer":  "The 997 authorizes payment and the 855 is a transport receipt.",
+        "reference_marks":  "0.00"
+    }
+]

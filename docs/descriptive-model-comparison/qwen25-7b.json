@@ -1,0 +1,13 @@
+{
+  "model": "qwen2.5:7b-instruct-q4_K_M",
+  "registry_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "published_artifact_gb": 4.7,
+  "dataset_sha256": "f97310acde1926da9838928972d64b9cc39f0161ded2c961aac769ee253bfd8c",
+  "prompt_version": "descriptive-local-v1",
+  "status": "blocked_before_download",
+  "fresh_inference_calls": 0,
+  "reason": "Available physical RAM after unloading Ollama was materially below the model artifact size, with the Windows page file already in use.",
+  "historical_results": null,
+  "metrics": null,
+  "preflight": "windows-memory-preflight.json"
+}

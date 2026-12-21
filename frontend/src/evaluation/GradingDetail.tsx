@@ -68,7 +68,8 @@ function MarkForm({ attempt, question, csrf, permissions, onSaved }: {
     {question.automatic_details?.fallback_reason === "automatic_grading_unavailable" &&
       <p>Automatic grading was unavailable at submission. Staff review is required.</p>}
     {question.automatic_details?.job === "queued" && <p>AI grading proposal pending.</p>}
-    {question.automatic_details?.fallback_reason && !["automatic_grading_unavailable", "staff_marking_started"].includes(
+    {question.automatic_details?.fallback_reason === "unanswered" && <p>No descriptive answer was submitted. Staff review is required.</p>}
+    {question.automatic_details?.fallback_reason && !["automatic_grading_unavailable", "staff_marking_started", "unanswered"].includes(
       question.automatic_details.fallback_reason,
     ) && <p>The AI grader could not return a valid proposal. Staff review is required.</p>}
     {proposal && <section aria-label="AI grading proposal">

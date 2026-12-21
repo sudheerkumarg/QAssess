@@ -1,0 +1,28 @@
+{
+  "preflight_started_at_utc": "2026-12-20T11:06:35Z",
+  "total_visible_physical_kib": 16472180,
+  "initial_free_physical_kib": 2486860,
+  "initial_free_virtual_kib": 1836944,
+  "post_unload_available_mib": [
+    2506,
+    2533,
+    2498
+  ],
+  "post_unload_pagefile_used_mib": [
+    4794,
+    4725,
+    4725
+  ],
+  "post_unload_pages_input_per_second": [
+    0,
+    106,
+    127
+  ],
+  "post_unload_pages_output_per_second": [
+    0,
+    0,
+    0
+  ],
+  "post_unload_loaded_models": 0,
+  "inference_ram_observations": null
+}

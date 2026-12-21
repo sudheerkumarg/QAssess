@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+from io import StringIO
 from uuid import uuid4
 from unittest.mock import Mock, patch
 
@@ -12,6 +13,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
 from .delivery_attempts import finish_attempt, presentation
+from .descriptive_grading import ProviderFailure
 from .descriptive_jobs import process_one
 from .evaluation_services import grade_attempt, objective_marks
 from .question_serializers import QuestionSerializer
@@ -118,13 +120,28 @@ class EvaluationTests(APITestCase):
         self.assertEqual(ExamResult.objects.count(), 0)
         self.assertEqual(ProgrammingExecution.objects.get().status, "disabled")
         self.assertEqual(
-            detail["questions"][-2]["automatic_details"]["fallback_reason"],
-            "automatic_grading_unavailable",
+            detail["questions"][-2]["automatic_details"]["job"],
+            "queued",
         )
         programming = detail["questions"][-1]
         self.assertEqual(programming["test_cases"][0]["expected_output"], "private output")
         self.assertEqual(programming["answer"], "Submitted response")
         self.assertEqual(ExamAttempt.objects.get(pk=attempt.pk).answers, self.answers)
+
+    def test_exam_overview_and_filtered_attempts_keep_provisional_marks_out(self):
+        attempt = self.create_attempt()
+        overview = self.client.get(f"{self.url}exams/").data["results"]
+        self.assertEqual(len(overview), 1)
+        self.assertEqual((overview[0]["exam_id"], overview[0]["submitted"], overview[0]["awaiting"]),
+                         (self.exam.pk, 1, 1))
+        self.assertIsNone(overview[0]["average"])
+        result = self.client.get(self.url, {"exam": self.exam.pk, "search": self.candidate.email})
+        self.assertEqual(result.data["count"], 1)
+        row = result.data["results"][0]
+        self.assertEqual(row["id"], attempt.pk)
+        self.assertEqual(row["objective_evaluated"], 4)
+        self.assertEqual(row["descriptive_total"], 1)
+        self.assertIsNone(row["final_marks"])
 
     def test_evaluation_mode_is_frozen_and_manual_programming_skips_execution(self):
         question = self.questions[-1]
@@ -145,16 +162,22 @@ class EvaluationTests(APITestCase):
         self.assertEqual(version.questions[-1]["evaluation_mode"], "manual")
         self.assertNotIn("evaluation_mode", str(presentation(version)))
 
-    @patch.dict("os.environ", {"DESCRIPTIVE_GRADING_PROVIDER": "openai", "DESCRIPTIVE_GRADING_MODEL": "test-model"})
+    @patch.dict("os.environ", {"DESCRIPTIVE_GRADING_PROVIDER": ""})
     def test_descriptive_proposal_is_audited_and_requires_staff_finalization(self):
         attempt = self.create_attempt()
-        provider = Mock()
-        provider.propose.return_value = {"awarded_marks": "3.00", "model": "test-model"}
-        process_one(provider)
-        process_one(provider)
         task = grade_attempt(attempt.pk)
         row = task.questions.get(question_id=self.questions[-2].pk)
-        self.assertEqual(row.automatic_details["proposal"]["awarded_marks"], "3.00")
+        self.assertEqual(row.automatic_details["job"], "queued")
+        provider = Mock()
+        provider.propose.return_value = {
+            "awarded_marks": "3.50", "model": "test-model", "feedback": "Explain transaction-set rejection.",
+        }
+        process_one(provider)
+        process_one(provider)
+        row.refresh_from_db()
+        self.assertEqual(row.automatic_details["proposal"]["awarded_marks"], "3.50")
+        detail = self.client.get(f"{self.url}{attempt.pk}/").data
+        self.assertEqual(detail["questions"][-2]["automatic_details"]["proposal"], provider.propose.return_value)
         self.assertIsNone(row.awarded_marks)
         self.assertFalse(task.results.exists())
         self.assertEqual(task.audit_logs.filter(action="ai_grading_proposed").count(), 1)
@@ -164,6 +187,76 @@ class EvaluationTests(APITestCase):
         self.assertEqual(answer, "Submitted response")
         self.assertEqual(maximum, Decimal("4.00"))
         self.assertNotIn("employee_id", rubric)
+
+    def test_manual_snapshot_is_not_queued(self):
+        question = self.questions[-2]
+        self.exam.state = Exam.State.DRAFT
+        self.exam.save(update_fields=["state"])
+        question.evaluation_mode = Question.EvaluationMode.MANUAL
+        question.save(update_fields=["evaluation_mode"])
+        version = publish_exam(self.exam, self.staff).versions.first()
+        attempt = self.create_attempt(version=version)
+        provider = Mock()
+        process_one(provider)
+        self.assertEqual(attempt.evaluation.questions.get(question_id=question.pk).automatic_details, {})
+        provider.propose.assert_not_called()
+
+    @patch("assessments.management.commands.grade_descriptive_answers.configured_provider")
+    def test_worker_claims_oldest_job_and_logs_progress(self, configured):
+        older = self.create_attempt()
+        newer = self.create_attempt()
+        provider = configured.return_value
+        provider.model = "test-model"
+        provider.propose.return_value = {"awarded_marks": "3.50", "feedback": "Reviewed."}
+        output = StringIO()
+        command = "assessments.management.commands.grade_descriptive_answers"
+        with patch(f"{command}.sleep", side_effect=KeyboardInterrupt), patch(f"{command}.close_old_connections"):
+            with self.assertRaises(KeyboardInterrupt):
+                call_command("grade_descriptive_answers", "--watch", stdout=output)
+        older_row = older.evaluation.questions.get(question_type=Question.Type.DESCRIPTIVE)
+        newer_row = newer.evaluation.questions.get(question_type=Question.Type.DESCRIPTIVE)
+        self.assertEqual(older_row.automatic_details["proposal"], provider.propose.return_value)
+        self.assertEqual(newer_row.automatic_details["attempts"], 0)
+        with patch(f"{command}.close_old_connections"):
+            call_command("grade_descriptive_answers", "--once", stdout=output)
+        newer_row.refresh_from_db()
+        self.assertTrue(newer_row.automatic_details["review_required"])
+        self.assertIsNone(newer_row.awarded_marks)
+        self.assertIn(f"evaluation={older_row.pk} claimed", output.getvalue())
+        self.assertIn(f"evaluation={newer_row.pk} proposal saved for staff review", output.getvalue())
+
+    def test_transient_failure_retries_and_leaves_awarded_marks_empty(self):
+        attempt = self.create_attempt()
+        row = attempt.evaluation.questions.get(question_id=self.questions[-2].pk)
+        provider = Mock()
+        provider.propose.side_effect = ProviderFailure("provider_unreachable", transient=True)
+        for count, delay in ((1, 15), (2, 30), (3, None)):
+            now = timezone.now()
+            with patch("assessments.descriptive_jobs.timezone.now", return_value=now):
+                process_one(provider)
+            row.refresh_from_db()
+            self.assertIsNone(row.awarded_marks)
+            if delay is not None:
+                self.assertEqual(row.automatic_details["attempts"], count)
+                self.assertEqual(row.automatic_details["available_at"], int(now.timestamp()) + delay)
+                row.automatic_details["available_at"] = 0
+                row.save(update_fields=["automatic_details"])
+        self.assertEqual(row.automatic_details, {"fallback_reason": "provider_unreachable"})
+
+    @override_settings(DEBUG=True)
+    def test_demo_creates_an_automatic_submission_and_recovers_old_skipped_row(self):
+        output = StringIO()
+        call_command("descriptive_grading_demo", "--create", stdout=output)
+        self.assertIn("mode=auto", output.getvalue())
+        self.assertIn("queued", output.getvalue())
+        attempt = ExamAttempt.objects.get(exam__title__startswith="[LOCAL AI DEMO]")
+        self.assertEqual(attempt.exam.state, Exam.State.UNPUBLISHED)
+        row = attempt.evaluation.questions.get()
+        row.automatic_details = {"fallback_reason": "automatic_grading_unavailable"}
+        row.save(update_fields=["automatic_details"])
+        call_command("descriptive_grading_demo", "--attempt", str(attempt.pk), "--requeue", stdout=output)
+        row.refresh_from_db()
+        self.assertEqual(row.automatic_details["job"], "queued")
 
     def test_objective_question_rejects_manual_mode(self):
         serializer = QuestionSerializer(

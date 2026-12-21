@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.db.models import Count, Q
+from django.db.models import Avg, Count, F, OuterRef, Q, Subquery
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -13,8 +13,9 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
 from .evaluation_services import Method, Status, update_mark
+from .exam_services import assigned_questions
 from .integrity import counted_tab_switches
-from .models import EvaluationAuditLog, EvaluationTask, ExamAttempt, ExamResult
+from .models import EvaluationAuditLog, EvaluationTask, ExamAttempt, ExamResult, Question
 from .question_views import QuestionPagination
 from config.operations import event
 
@@ -25,6 +26,7 @@ class EvaluationPermission(IsAdminUser):
 
 
 class QueueFilters(serializers.Serializer):
+    exam = serializers.IntegerField(min_value=1, max_value=2**63-1, required=False)
     search = serializers.CharField(max_length=200, required=False, allow_blank=True)
     status = serializers.ChoiceField(choices=Status.choices, required=False)
     category = serializers.CharField(max_length=16, required=False)
@@ -71,9 +73,13 @@ def queue_row(attempt):
     config = attempt.version.configuration
     return {
         "id": attempt.pk, "candidate": attempt.candidate.name, "employee_id": attempt.candidate.employee_id,
-        "exam": config["title"], "category": config["category"], "version": attempt.version.number,
+        "exam": config["title"], "exam_id": attempt.exam_id, "email": attempt.candidate.email,
+        "category": config["category"], "version": attempt.version.number,
         "submitted_at": attempt.submitted_at, "status": task.status if task else Status.PENDING,
-        "evaluated_questions": attempt.evaluated_questions, "total_questions": attempt.version.question_count,
+        "evaluated_questions": attempt.evaluated_questions, "total_questions": len(attempt.order),
+        "objective_evaluated": attempt.objective_evaluated, "descriptive_evaluated": attempt.descriptive_evaluated,
+        "objective_total": attempt.objective_total, "descriptive_total": attempt.descriptive_total,
+        "final_marks": attempt.final_marks, "final_maximum": attempt.final_maximum,
     }
 
 
@@ -84,7 +90,7 @@ def detail_payload(attempt):
     result = next((item for item in results if item.revision == revision), None)
     rows = {row.question_id: row for row in task.questions.select_related("evaluator", "execution")} if task else {}
     questions = []
-    for snapshot in attempt.version.questions:
+    for snapshot in assigned_questions(attempt):
         question_id = snapshot["id"]
         row = rows.get(question_id)
         question = {
@@ -154,10 +160,16 @@ class EvaluationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     queryset = ExamAttempt.objects.filter(submitted_at__isnull=False)
 
     def get_queryset(self):
+        finalized = ExamResult.objects.filter(task__attempt_id=OuterRef("pk"), revision=OuterRef("evaluation__revision"))
+        evaluated = Q(evaluation__questions__status__in=[Status.AUTO_GRADED, Status.COMPLETED])
         queryset = super().get_queryset().select_related("candidate", "version", "evaluation").annotate(
-            evaluated_questions=Count("evaluation__questions", filter=Q(
-                evaluation__questions__status__in=[Status.AUTO_GRADED, Status.COMPLETED],
-            )),
+            evaluated_questions=Count("evaluation__questions", filter=evaluated),
+            objective_evaluated=Count("evaluation__questions", filter=evaluated & Q(evaluation__questions__method=Method.AUTOMATIC)),
+            descriptive_evaluated=Count("evaluation__questions", filter=evaluated & Q(evaluation__questions__question_type=Question.Type.DESCRIPTIVE)),
+            objective_total=Count("evaluation__questions", filter=Q(evaluation__questions__method=Method.AUTOMATIC)),
+            descriptive_total=Count("evaluation__questions", filter=Q(evaluation__questions__question_type=Question.Type.DESCRIPTIVE)),
+            final_marks=Subquery(finalized.values("obtained_marks")[:1]),
+            final_maximum=Subquery(finalized.values("maximum_marks")[:1]),
         )
         return queryset.order_by("-submitted_at", "-pk")
 
@@ -169,12 +181,15 @@ class EvaluationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         filters = QueueFilters(data=request.query_params.dict())
         filters.is_valid(raise_exception=True)
         data = filters.validated_data
-        queryset = self.get_queryset().defer("answers", "version__questions", "order")
+        queryset = self.get_queryset().defer("answers", "version__questions")
+        if "exam" in data:
+            queryset = queryset.filter(exam_id=data["exam"])
         if data.get("search"):
             term = data["search"]
             queryset = queryset.filter(
                 Q(candidate__name__icontains=term)
                 | Q(candidate__employee_id__icontains=term)
+                | Q(candidate__email__icontains=term)
                 | Q(version__configuration__title__icontains=term)
             )
         if data.get("category"):
@@ -187,6 +202,19 @@ class EvaluationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
     def retrieve(self, request, pk=None):
         return Response(detail_payload(self.get_object()))
+
+    @action(detail=False, methods=["get"])
+    def exams(self, request):
+        current = Q(evaluation__results__revision=F("evaluation__revision"))
+        rows = self.queryset.values("exam_id", "exam__title", "exam__category__code").annotate(
+            submitted=Count("pk", distinct=True),
+            pending=Count("pk", distinct=True, filter=Q(evaluation__isnull=True) | Q(evaluation__status=Status.PENDING)),
+            awaiting=Count("pk", distinct=True, filter=Q(evaluation__status=Status.AWAITING)),
+            automatic=Count("pk", distinct=True, filter=Q(evaluation__status=Status.AUTO_GRADED)),
+            completed=Count("pk", distinct=True, filter=Q(evaluation__status=Status.COMPLETED)),
+            average=Avg("evaluation__results__percentage", filter=current),
+        ).order_by("exam__title", "exam_id")
+        return self.get_paginated_response(list(self.paginate_queryset(rows)))
 
     @action(detail=False, methods=["get"])
     def summary(self, request):

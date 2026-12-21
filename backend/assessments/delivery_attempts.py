@@ -48,11 +48,20 @@ def finalize_if_due(attempt, now):
 
 def presentation(version):
     rng = SystemRandom()
+    snapshots = version.questions
+    distribution = version.configuration.get("distribution")
+    subset = distribution and 0 < sum(distribution.values()) < len(snapshots)
+    if subset:
+        snapshots = [
+            question
+            for kind, count in distribution.items() if count
+            for question in rng.sample([item for item in snapshots if item["question_type"] == kind], count)
+        ]
     rows = [
         {"id": question["id"], "options": [option["id"] for option in question["options"]]}
-        for question in version.questions
+        for question in snapshots
     ]
-    if version.configuration["randomize_questions"]:
+    if subset or version.configuration["randomize_questions"]:
         rng.shuffle(rows)
     if version.configuration["randomize_options"]:
         for row in rows:
